@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarCheck, Package, PlusSquare, Tag, Film, FileText, LogOut, ExternalLink, Loader2, Save, AlertTriangle, Users, Contact, CalendarDays } from 'lucide-react'
+import { CalendarCheck, Package, PlusSquare, Tag, Film, FileText, LogOut, ExternalLink, Loader2, Save, AlertTriangle, Users, Contact, CalendarDays, Ticket } from 'lucide-react'
 import type { SiteDoc } from '@/lib/crooked/types'
 import BookingsTab from './BookingsTab'
 import ApplicationsTab from './ApplicationsTab'
@@ -12,10 +12,12 @@ import PromosTab from './PromosTab'
 import PortfolioTab from './PortfolioTab'
 import ContentTab from './ContentTab'
 import CalendarTab from './CalendarTab'
+import EventsTab from './EventsTab'
 
 const TABS = [
   { id: 'bookings', label: 'Bookings', icon: CalendarCheck },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'events', label: 'Events', icon: Ticket },
   { id: 'clients', label: 'Clients', icon: Contact },
   { id: 'team', label: 'Team', icon: Users },
   { id: 'packages', label: 'Packages', icon: Package },
@@ -95,8 +97,8 @@ export default function AdminApp() {
   }
 
   // Tabs that edit the site doc (and use the Save bar). Bookings, Clients,
-  // and Team save each change straight to their own tables.
-  const siteTab = tab !== 'bookings' && tab !== 'team' && tab !== 'clients'
+  // Team, and Events save to their own tables.
+  const siteTab = tab !== 'bookings' && tab !== 'team' && tab !== 'clients' && tab !== 'events'
 
   return (
     <div className="min-h-screen pb-28">
@@ -149,6 +151,8 @@ export default function AdminApp() {
           <ClientsTab />
         ) : tab === 'team' ? (
           <ApplicationsTab />
+        ) : tab === 'events' ? (
+          <EventsTab />
         ) : tab === 'calendar' ? (
           <CalendarTab doc={doc} setDoc={setDoc} />
         ) : tab === 'packages' ? (

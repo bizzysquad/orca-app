@@ -6,6 +6,7 @@ import { sendTemplatedEmail } from '@/lib/rsvp/email'
 import { getRsvpAppUrl } from '@/lib/rsvp/url'
 import { loadSite, recordStripePayment } from '@/lib/crooked/db'
 import { notifyPayment } from '@/lib/crooked/notify'
+import { handleEventPayment } from '@/lib/crooked/eventsDb'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +57,11 @@ export async function POST(req: NextRequest) {
         // Crooked Rumor bookings share this Stripe account + webhook endpoint.
         if (session.metadata?.source === 'crookedrumors') {
           await handleCrookedRumorsPayment(session, req.nextUrl.origin)
+          break
+        }
+        // Crooked Rumor event registration fees (idempotent on session id).
+        if (session.metadata?.source === 'crookedrumor_event') {
+          await handleEventPayment(session, req.nextUrl.origin)
           break
         }
 

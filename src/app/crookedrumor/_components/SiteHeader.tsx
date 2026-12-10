@@ -9,6 +9,7 @@ const LINKS = [
   { href: '/crookedrumor#pricing', label: 'Pricing' },
   { href: '/crookedrumor#process', label: 'How it works' },
   { href: '/crookedrumor#faq', label: 'FAQ' },
+  { href: '/crookedrumor/events', label: 'Events' },
   { href: '/crookedrumor/join', label: 'Join the team', highlight: true },
 ]
 

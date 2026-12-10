@@ -4,13 +4,13 @@ import type { Booking, SiteSettings } from './types'
 // Booking emails through the same Resend account RSVP uses. rsvp.orcafin.app
 // is the verified sending domain; replies go to the Crooked Rumor contact.
 // Silently skipped when RESEND_API_KEY isn't set — bookings still work.
-const FROM = 'Crooked Rumor <bookings@rsvp.orcafin.app>'
+export const FROM = 'Crooked Rumor <bookings@rsvp.orcafin.app>'
 
-function esc(s: string): string {
+export function esc(s: string): string {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-function wrap(heading: string, body: string, button?: { text: string; url: string }) {
+export function wrap(heading: string, body: string, button?: { text: string; url: string }) {
   return `
   <div style="background:#F3E7CF;padding:32px 16px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
     <div style="max-width:520px;margin:0 auto;background:#FFF9EE;border:3px solid #141210;border-radius:14px;overflow:hidden;">

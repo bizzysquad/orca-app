@@ -124,7 +124,7 @@ export function StringList({ items, onChange, placeholder, addLabel = 'Add' }: {
 }
 
 // Direct browser → Supabase Storage upload through a signed URL.
-export async function uploadFile(file: File, folder: 'portfolio' | 'thumbs' | 'brand', onProgress?: (pct: number) => void): Promise<string> {
+export async function uploadFile(file: File, folder: 'portfolio' | 'thumbs' | 'brand' | 'events', onProgress?: (pct: number) => void): Promise<string> {
   const res = await fetch('/api/crookedrumors/admin/upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -156,7 +156,7 @@ function parseStorageError(text: string): string {
   }
 }
 
-export function UploadButton({ accept, folder, onUploaded, label }: { accept: string; folder: 'portfolio' | 'thumbs' | 'brand'; onUploaded: (url: string) => void; label: string }) {
+export function UploadButton({ accept, folder, onUploaded, label }: { accept: string; folder: 'portfolio' | 'thumbs' | 'brand' | 'events'; onUploaded: (url: string) => void; label: string }) {
   const [pct, setPct] = useState<number | null>(null)
   const [err, setErr] = useState('')
   return (

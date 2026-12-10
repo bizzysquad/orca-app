@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       if (error && !/already exists/i.test(error.message)) throw new Error(error.message)
     }
 
-    const dir = ['portfolio', 'thumbs', 'brand'].includes(folder) ? folder : 'misc'
+    const dir = ['portfolio', 'thumbs', 'brand', 'events'].includes(folder) ? folder : 'misc'
     const path = `${dir}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
     const { data, error } = await admin.storage.from(MEDIA_BUCKET).createSignedUploadUrl(path)
     if (error || !data) throw new Error(error?.message || 'Could not create upload URL')
