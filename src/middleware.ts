@@ -37,6 +37,10 @@ export async function middleware(request: NextRequest) {
   if (grMatch && !/^\/gameroom(\/|$)/.test(pathname) && !pathname.includes('.')) {
     return NextResponse.redirect(new URL(`/gameroom${grMatch[1] || ''}${request.nextUrl.search}`, request.url))
   }
+  // Live Events were retired; old links and printed QR codes land on the home page.
+  if (/^\/gameroom\/(events|e)(\/|$)/.test(pathname)) {
+    return NextResponse.redirect(new URL('/gameroom', request.url))
+  }
 
   // Skip middleware entirely for static assets and API routes
   // (API routes handle their own auth)

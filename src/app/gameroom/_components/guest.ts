@@ -87,52 +87,45 @@ function blip(kind: Sfx) {
   } catch {}
 }
 
-// ─── event the guest joined by QR code ────────────────────────────────────
+// ─── recently played ──────────────────────────────────────────────────────
 
-const EVENT_KEY = 'gr-event'
-/** A joined event is forgotten after this long, so tomorrow's casual play is casual. */
-const EVENT_TTL_MS = 18 * 60 * 60 * 1000
+const RECENT_KEY = 'gr-recent'
+const RECENT_MAX = 8
 
-export interface GuestEvent {
-  slug: string
-  name: string
-  venue: string | null
-  games: string[]
-  mature: boolean
-  timers: { trivia: number; capFacts: number }
-  joinedAt: number
+function readRecent(): string {
+  return read(RECENT_KEY) || ''
 }
 
-function readEvent(): string {
-  const raw = read(EVENT_KEY)
-  if (!raw) return ''
+/** Game ids this phone played, newest first. */
+export function useRecent(): string[] {
+  const raw = useSyncExternalStore(subscribe, readRecent, () => '')
+  return useMemo(() => {
+    try { const list = JSON.parse(raw || '[]'); return Array.isArray(list) ? list.filter((x: unknown) => typeof x === 'string') : [] } catch { return [] }
+  }, [raw])
+}
+
+function pushRecent(game: string) {
   try {
-    const e = JSON.parse(raw) as GuestEvent
-    return Date.now() - e.joinedAt < EVENT_TTL_MS ? raw : ''
+    const list: string[] = JSON.parse(read(RECENT_KEY) || '[]')
+    write(RECENT_KEY, JSON.stringify([game, ...list.filter(x => x !== game)].slice(0, RECENT_MAX)))
   } catch {
-    return ''
+    write(RECENT_KEY, JSON.stringify([game]))
   }
 }
 
-/** The event this phone joined, or null for casual play. */
-export function useGuestEvent(): [GuestEvent | null, (e: Omit<GuestEvent, 'joinedAt'> | null) => void] {
-  const raw = useSyncExternalStore(subscribe, readEvent, () => '')
-  const event = useMemo(() => (raw ? (JSON.parse(raw) as GuestEvent) : null), [raw])
-  const set = useCallback((e: Omit<GuestEvent, 'joinedAt'> | null) => write(EVENT_KEY, e ? JSON.stringify({ ...e, joinedAt: Date.now() }) : ''), [])
-  return [event, set]
-}
+// Live events were retired; forget any event a phone joined before.
+if (typeof window !== 'undefined') { try { localStorage.removeItem('gr-event') } catch {} }
 
 export const DEFAULT_TIMERS = { trivia: 20, capFacts: 10 }
 
 /** Anonymous play counter. Best effort, never blocks the game. */
 export function countPlay(game: string, field: 'plays' | 'finishes') {
   try {
-    const raw = readEvent()
-    const event = raw ? (JSON.parse(raw) as GuestEvent).slug : ''
+    if (field === 'plays') pushRecent(game)
     fetch('/api/gameroom/stats', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ game, field, event }),
+      body: JSON.stringify({ game, field }),
       keepalive: true,
     }).catch(() => {})
   } catch {}

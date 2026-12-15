@@ -4,6 +4,17 @@
 
 export type GameStatus = 'ready' | 'soon' | 'external'
 export type GameMode = 'solo' | 'pass' | 'online'
+export type CategoryId = 'cards' | 'arcade' | 'trivia' | 'party' | 'date'
+
+/** Sections of the GameRoom. Multiplayer is its own page built from game modes. */
+export const CATEGORIES: { id: CategoryId; label: string; short: string; slug: string; blurb: string }[] = [
+  { id: 'cards', label: 'Card Games', short: 'Cards', slug: 'cards', blurb: 'Spades, dominoes, dice and the table games you grew up on.' },
+  { id: 'arcade', label: 'Arcade', short: 'Arcade', slug: 'arcade', blurb: 'Quick rounds, high scores and one more try.' },
+  { id: 'trivia', label: 'Culture & Trivia', short: 'Trivia', slug: 'trivia', blurb: 'Music, culture, throwbacks. Prove you know.' },
+  { id: 'party', label: 'Party Games', short: 'Party', slug: 'party', blurb: 'Pass the phone and get the whole table talking.' },
+  { id: 'date', label: 'Date Night', short: 'Date', slug: 'date-night', blurb: 'For two. Laughs, real talk and a little spice.' },
+]
+export const MULTIPLAYER = { label: 'Multiplayer', short: 'Online', slug: 'multiplayer', blurb: 'Play with friends on their own phones, or share one phone with the table.' }
 
 export interface GameInfo {
   id: string
@@ -19,7 +30,10 @@ export interface GameInfo {
   href?: string
   modes: GameMode[]
   players: string
-  kind: 'strategy' | 'trivia' | 'social' | 'cards' | 'tabletop' | 'word' | 'memory'
+  /** Sections this game shows up in. */
+  cats: CategoryId[]
+  /** Two or three words for tiles. */
+  tag: string
   /** Card color. Picked so neighbors in the grid never match. */
   accent: string
 }
@@ -28,62 +42,62 @@ export const GAMES: GameInfo[] = [
   {
     id: 'four-in-a-row', name: 'Four in a Row', hook: 'Drop pieces. Line up four. Talk your talk.',
     about: 'Take turns dropping pieces into the grid. First to line up four across, down or corner to corner takes it.',
-    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', kind: 'strategy', accent: '#FF3049',
+    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', cats: ['arcade'], tag: 'Strategy', accent: '#FF3049',
   },
   {
     id: 'tic-tac-throwdown', name: 'Tic Tac Throwdown', hook: 'Three in a row. Quick rounds, long rivalries.',
     about: 'Claim squares one at a time. Three in a row across, down or corner to corner wins the round.',
-    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', kind: 'strategy', accent: '#3FD0FF',
+    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', cats: ['arcade'], tag: 'Quick rounds', accent: '#3FD0FF',
   },
   {
     id: 'spades', name: 'Spades', hook: 'The house game. Play the computer, your crew or a tournament.',
     about: 'DJ Maskoff Presents R&B Spades: play against the computer, open a table with friends or join a tournament.',
-    status: 'external', href: '/spades', modes: ['solo', 'online'], players: '4', kind: 'cards', accent: '#F4C05A',
+    status: 'external', href: '/spades', modes: ['solo', 'online'], players: '4', cats: ['cards'], tag: 'House game', accent: '#F4C05A',
   },
   {
     id: 'culture-check', name: 'Culture Check', hook: 'Hip hop, R&B, sports, movies and more. Prove it.',
     about: 'Timed trivia across music, sports, film, television, Black culture and the decades.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', kind: 'trivia', accent: '#FF8A3D',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Trivia', accent: '#FF8A3D',
   },
   {
     id: 'cap-or-facts', name: 'Cap or Facts', hook: 'True or false, against the clock.',
     about: 'A statement hits the screen. Call it Cap or Facts before time runs out.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', kind: 'trivia', accent: '#7C6BFF',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'True or false', accent: '#7C6BFF',
   },
   {
     id: 'table-talk', name: 'Table Talk', hook: 'Conversation starters for the whole table.',
     about: 'Draw a card, answer the question, pass the phone. Funny, deep and everything in between.',
-    status: 'ready', screen: 'talk', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#F4C05A',
+    status: 'ready', screen: 'talk', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'Conversation', accent: '#F4C05A',
   },
   {
     id: 'pick-your-poison', name: 'Pick Your Poison', hook: 'Two choices. Pick one. Defend it.',
     about: 'Two choices hit the screen. Everybody picks one in secret, then the table sees the split. Defend your pick.',
-    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#3EE07F',
+    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'This or that', accent: '#3EE07F',
   },
   {
     id: 'hot-seat', name: 'The Hot Seat', hook: 'Answer fast. No dodging.',
     about: 'One player takes the seat. The table reads questions and the clock runs. Answer or dodge, and the most answers wins.',
-    status: 'ready', screen: 'hotseat', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#FF3049',
+    status: 'ready', screen: 'hotseat', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'Answer fast', accent: '#FF3049',
   },
   {
     id: 'word-rush', name: 'Word Rush', hook: 'Name as many as you can before the buzzer.',
     about: 'Get a category and 60 seconds. Type as many answers as you can. Every real answer scores.',
-    status: 'ready', screen: 'rush', modes: ['solo', 'pass'], players: '1 or more', kind: 'word', accent: '#3FD0FF',
+    status: 'ready', screen: 'rush', modes: ['solo', 'pass'], players: '1 or more', cats: ['trivia', 'arcade'], tag: 'Beat the clock', accent: '#3FD0FF',
   },
   {
     id: 'memory-mix', name: 'Memory Mix', hook: 'Flip, match, beat the clock.',
     about: 'Find every matching pair before time runs out. Three difficulty levels.',
-    status: 'ready', screen: 'memory', modes: ['solo'], players: '1', kind: 'memory', accent: '#FF4FA3',
+    status: 'ready', screen: 'memory', modes: ['solo'], players: '1', cats: ['arcade'], tag: 'Flip and match', accent: '#FF4FA3',
   },
   {
     id: 'domino-lounge', name: 'Domino Lounge', hook: 'Slap them down. Count your fives.',
     about: 'Classic draw dominoes with a double six set. Match the ends, draw when you are stuck, first to 100 points wins.',
-    status: 'ready', screen: 'domino', modes: ['solo', 'pass'], players: '2', kind: 'tabletop', accent: '#F4C05A',
+    status: 'ready', screen: 'domino', modes: ['solo', 'pass'], players: '2', cats: ['cards'], tag: 'Classic draw', accent: '#F4C05A',
   },
   {
     id: 'dice-district', name: 'Dice District', hook: 'Roll, bank and talk a little trash.',
     about: 'Roll six dice, keep what scores, then push your luck or bank it. Roll nothing and you lose the turn. Points only, never money.',
-    status: 'ready', screen: 'dice', modes: ['solo', 'pass'], players: '2 or more', kind: 'tabletop', accent: '#FF3049',
+    status: 'ready', screen: 'dice', modes: ['solo', 'pass'], players: '2 or more', cats: ['cards', 'party'], tag: 'Push your luck', accent: '#FF3049',
   },
 ]
 

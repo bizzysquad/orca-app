@@ -1,35 +1,23 @@
 'use client'
 
-import { GAMES } from '@/lib/gameroom/registry'
-import { GameCard } from '../_components/GameCard'
-import { EventBanner } from '../_components/Shell'
-import { useGuestEvent } from '../_components/guest'
-
-const KINDS: { id: string; label: string }[] = [
-  { id: 'trivia', label: 'Trivia' },
-  { id: 'social', label: 'Social' },
-  { id: 'strategy', label: 'Strategy' },
-  { id: 'cards', label: 'Cards' },
-  { id: 'tabletop', label: 'Dominoes and Dice' },
-  { id: 'word', label: 'Word' },
-  { id: 'memory', label: 'Memory' },
-]
+import Link from 'next/link'
+import { CATEGORIES, GAMES } from '@/lib/gameroom/registry'
+import { GameTile } from '../_components/GameTile'
 
 export function GameLibrary() {
-  const [event] = useGuestEvent()
-  // At an event, hide the games the host turned off.
-  const visible = GAMES.filter(g => !event || g.status === 'soon' || event.games.includes(g.id))
-  const ordered = [...visible].sort((a, b) => Number(a.status === 'soon') - Number(b.status === 'soon'))
+  const playable = GAMES.filter(g => g.status !== 'soon')
   return (
     <>
-      <EventBanner />
-      {KINDS.map(k => {
-        const list = ordered.filter(g => g.kind === k.id)
+      {CATEGORIES.map(c => {
+        const list = playable.filter(g => g.cats.includes(c.id))
         if (!list.length) return null
         return (
-          <section key={k.id} className="gr-wrap py-4" aria-label={k.label}>
-            <h2 className="gr-eyebrow mb-3">{k.label}</h2>
-            <div className="gr-grid">{list.map(g => <GameCard key={g.id} game={g} />)}</div>
+          <section key={c.id} className="gr-wrap py-4" aria-label={c.label}>
+            <div className="gr-row-head">
+              <h2>{c.label}</h2>
+              <Link href={`/gameroom/${c.slug}`}>See all</Link>
+            </div>
+            <div className="gr-lounge">{list.map(g => <GameTile key={g.id} game={g} />)}</div>
           </section>
         )
       })}

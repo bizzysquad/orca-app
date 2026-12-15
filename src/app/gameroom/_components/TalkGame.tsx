@@ -1,25 +1,22 @@
 'use client'
 
 // Table Talk: draw a card, answer it, pass the phone. No scores. After Dark
-// (mature) stays off unless the guest turns it on, and is hidden entirely
-// when the guest's event has mature content turned off.
+// (mature) stays off unless the table confirms everyone is 21+.
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, RotateCcw, Settings2, Shuffle } from 'lucide-react'
 import { TALK_CARDS, TALK_DECKS } from '@/lib/gameroom/content/tabletalk'
 import { shuffle } from '@/lib/gameroom/quiz'
 import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
 import { Shell } from './Shell'
 import { PlayerList, cleanPlayers } from './Players'
-import { countPlay, useGuestEvent, useNickname, useSound } from './guest'
+import { countPlay, useNickname, useSound } from './guest'
 
 export function TalkGame({ game }: { game: GameInfo }) {
   const [nick] = useNickname()
-  const [event] = useGuestEvent()
   const { play: sfx } = useSound()
-  const matureAllowed = !event || event.mature
-  const decks = useMemo(() => TALK_DECKS.filter(d => !d.mature || matureAllowed), [matureAllowed])
+  const decks = TALK_DECKS
 
   const [phase, setPhase] = useState<'setup' | 'play'>('setup')
   const [chosen, setChosen] = useState<string[]>(TALK_DECKS.filter(d => !d.mature).map(d => d.id))
@@ -35,8 +32,6 @@ export function TalkGame({ game }: { game: GameInfo }) {
   useEffect(() => {
     if (phase === 'play' && cards.length > 0 && index === cards.length) countPlay(game.id, 'finishes')
   }, [phase, index, cards.length, game.id])
-  // If the event blocks mature content, drop After Dark from the picks.
-  useEffect(() => { if (!matureAllowed) setChosen(c => c.filter(id => id !== 'afterdark')) }, [matureAllowed])
 
   const toggle = (id: string, mature: boolean) => {
     if (chosen.includes(id)) return setChosen(chosen.filter(x => x !== id))
@@ -90,14 +85,10 @@ export function TalkGame({ game }: { game: GameInfo }) {
                 )
               })}
             </div>
-            {matureAllowed ? (
-              <label className="flex items-center gap-3 mt-3 cursor-pointer">
-                <input type="checkbox" className="gr-check" checked={adultOk} onChange={e => { setAdultOk(e.target.checked); if (!e.target.checked) setChosen(c => c.filter(id => id !== 'afterdark')); setError('') }} />
-                <span className="text-sm">Everyone at this table is 21 or older (unlocks After Dark)</span>
-              </label>
-            ) : (
-              <p className="gr-hint mt-2">Mature questions are turned off for {event?.name}.</p>
-            )}
+            <label className="flex items-center gap-3 mt-3 cursor-pointer">
+              <input type="checkbox" className="gr-check" checked={adultOk} onChange={e => { setAdultOk(e.target.checked); if (!e.target.checked) setChosen(c => c.filter(id => id !== 'afterdark')); setError('') }} />
+              <span className="text-sm">Everyone at this table is 21 or older (unlocks After Dark)</span>
+            </label>
           </fieldset>
 
           <div className="gr-field">

@@ -4,8 +4,7 @@ import { TRIVIA, TRIVIA_CATEGORIES } from '../../src/lib/gameroom/content/trivia
 import { CAP_FACTS } from '../../src/lib/gameroom/content/capfacts.ts'
 import { TALK_CARDS, TALK_DECKS } from '../../src/lib/gameroom/content/tabletalk.ts'
 import { answer, CAP, capFactsItems, createQuiz, FACTS, next, pointsFor, standings, triviaItems, turnOf } from '../../src/lib/gameroom/quiz.ts'
-import { canMove, normalizeSettings, parseEventInput, slugify, toPublicEvent, type EventRow } from '../../src/lib/gameroom/events.ts'
-import { GAMES } from '../../src/lib/gameroom/registry.ts'
+import { CATEGORIES, GAMES } from '../../src/lib/gameroom/registry.ts'
 
 function seeded(seed: number) {
   let x = seed >>> 0
@@ -130,45 +129,13 @@ test('quiz: pass and play rotates turns and ranks players, ties share a place', 
   assert.deepEqual(tied.map(r => r.place), [1, 1, 3])
 })
 
-// ─── events ─────────────────────────────────────────────────────────────────
-
-test('events: settings are cleaned and clamped, unknown games dropped', () => {
-  assert.deepEqual(normalizeSettings(null), { off: [], mature: false, timers: { trivia: 20, capFacts: 10 }, retentionHours: 24 })
-  const s = normalizeSettings({ off: ['table-talk', 'nope', 'table-talk', 5], mature: 'yes', timers: { trivia: 999, capFacts: 1 }, retentionHours: -4 })
-  assert.deepEqual(s.off, ['table-talk'])
-  assert.equal(s.mature, false, 'only true turns mature on')
-  assert.deepEqual(s.timers, { trivia: 60, capFacts: 5 })
-  assert.equal(s.retentionHours, 1)
-})
-
-test('events: input needs a name and an end after the start', () => {
-  assert.equal(parseEventInput({ name: 'x' }).ok, false)
-  const ok = parseEventInput({ name: '  Friday   at Korner Pocket ', venue: 'Korner Pocket', starts_at: '2026-12-19T21:00:00-05:00' })
-  assert.ok(ok.ok)
-  if (ok.ok) {
-    assert.equal(ok.value.name, 'Friday at Korner Pocket')
-    assert.equal(ok.value.starts_at, '2026-12-20T02:00:00.000Z')
-    assert.equal(ok.value.location, null)
+test('registry: every section has games, every game sits in a known section', () => {
+  const ids = CATEGORIES.map(c => c.id)
+  for (const g of GAMES) {
+    assert.ok(g.cats.length > 0 && g.cats.every(c => ids.includes(c)), g.id)
+    assert.ok(g.tag && !/[-–—]/.test(g.tag), g.id)
   }
-  assert.equal(parseEventInput({ name: 'Night', starts_at: '2026-12-19T22:00:00Z', ends_at: '2026-12-19T21:00:00Z' }).ok, false)
-  assert.equal(parseEventInput({ name: 'Night', starts_at: 'not a date' }).ok, false)
-  const partial = parseEventInput({ venue: 'New spot' }, true)
-  assert.ok(partial.ok && Object.keys(partial.value).join() === 'venue')
-})
-
-test('events: slugs, status moves and what guests can see', () => {
-  assert.equal(slugify('  Friday Night @ Café Noir!! '), 'friday-night-cafe-noir')
-  assert.equal(canMove('draft', 'live'), true)
-  assert.equal(canMove('live', 'ended'), true)
-  assert.equal(canMove('ended', 'live'), true)
-  assert.equal(canMove('ended', 'draft'), false)
-  assert.equal(canMove('live', 'live'), false)
-  const row: EventRow = { id: '1', slug: 'fri', name: 'Fri', venue: null, location: null, starts_at: null, ends_at: null, status: 'live', settings: { off: ['tic-tac-throwdown'], mature: true }, created_at: '', updated_at: '' }
-  const pub = toPublicEvent(row)!
-  assert.ok(!pub.games.includes('tic-tac-throwdown'))
-  assert.ok(pub.games.includes('spades') && pub.games.includes('culture-check'))
-  assert.ok(pub.games.includes('hot-seat') && pub.games.includes('domino-lounge'))
-  assert.equal(pub.mature, true)
-  assert.ok(!('id' in pub) && !('settings' in pub))
-  assert.equal(toPublicEvent({ ...row, status: 'draft' }), null)
+  for (const c of CATEGORIES) assert.ok(GAMES.some(g => g.cats.includes(c.id)), c.id)
+  assert.equal(new Set(CATEGORIES.map(c => c.slug)).size, CATEGORIES.length)
+  assert.ok(!CATEGORIES.some(c => c.slug === 'multiplayer' || c.slug === 'games'))
 })

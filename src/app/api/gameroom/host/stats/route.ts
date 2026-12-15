@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const days = Math.min(365, Math.max(1, Number(req.nextUrl.searchParams.get('days')) || 30))
   const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
   try {
-    const { data, error } = await db().from('gr_stats').select('day, event_key, game_id, plays, finishes').gte('day', since).order('day', { ascending: false }).limit(5000)
+    const { data, error } = await db().from('gr_stats').select('day, game_id, plays, finishes').gte('day', since).order('day', { ascending: false }).limit(5000)
     if (error) throw error
     return json({ days, rows: data || [] })
   } catch (err) {

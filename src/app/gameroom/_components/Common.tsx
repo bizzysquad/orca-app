@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
-import { useGuestEvent } from './guest'
 
 export function GameIntro({ game, extra }: { game: GameInfo; extra?: React.ReactNode }) {
   return (
@@ -23,19 +22,14 @@ export function GameIntro({ game, extra }: { game: GameInfo; extra?: React.React
 export interface Deck { id: string; label: string; blurb: string; mature: boolean }
 
 /**
- * Deck choice with the After Dark rules: hidden when the guest's event turns
- * mature content off, and locked until the table confirms everyone is 21+.
+ * Deck choice with the After Dark rules: locked until the table confirms
+ * everyone is 21+.
  */
 export function useDecks(all: readonly Deck[]) {
-  const [event] = useGuestEvent()
-  const matureAllowed = !event || event.mature
-  const decks = all.filter(d => !d.mature || matureAllowed)
+  const decks = all
   const [chosen, setChosen] = useState<string[]>(all.filter(d => !d.mature).map(d => d.id))
   const [adultOk, setAdultOk] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => {
-    if (!matureAllowed) setChosen(c => c.filter(id => !all.find(d => d.id === id)?.mature))
-  }, [matureAllowed, all])
   const setAdult = (on: boolean) => {
     setAdultOk(on)
     if (!on) setChosen(c => c.filter(id => !all.find(d => d.id === id)?.mature))
@@ -47,11 +41,11 @@ export function useDecks(all: readonly Deck[]) {
     setChosen([...chosen, d.id])
     setError('')
   }
-  return { decks, chosen, toggle, adultOk, setAdult, matureAllowed, eventName: event?.name, error, setError }
+  return { decks, chosen, toggle, adultOk, setAdult, error, setError }
 }
 
 export function DeckPicker({ state }: { state: ReturnType<typeof useDecks> }) {
-  const { decks, chosen, toggle, adultOk, setAdult, matureAllowed, eventName } = state
+  const { decks, chosen, toggle, adultOk, setAdult } = state
   return (
     <fieldset className="gr-field">
       <legend className="gr-label mb-2">Pick your decks</legend>
@@ -70,14 +64,12 @@ export function DeckPicker({ state }: { state: ReturnType<typeof useDecks> }) {
           )
         })}
       </div>
-      {decks.some(d => d.mature) ? (
+      {decks.some(d => d.mature) && (
         <label className="flex items-center gap-3 mt-3 cursor-pointer">
           <input type="checkbox" className="gr-check" checked={adultOk} onChange={e => setAdult(e.target.checked)} />
           <span className="text-sm">Everyone at this table is 21 or older (unlocks After Dark)</span>
         </label>
-      ) : !matureAllowed ? (
-        <p className="gr-hint mt-2">Mature questions are turned off for {eventName}.</p>
-      ) : null}
+      )}
     </fieldset>
   )
 }

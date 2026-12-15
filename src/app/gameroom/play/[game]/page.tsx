@@ -6,7 +6,6 @@ import { GameArt } from '../../_components/GameArt'
 import { DuelGame } from '../../_components/DuelGame'
 import { QuizGame } from '../../_components/QuizGame'
 import { TalkGame } from '../../_components/TalkGame'
-import { GameGate } from '../../_components/GameGate'
 import { PoisonGame } from '../../_components/PoisonGame'
 import { HotSeatGame } from '../../_components/HotSeatGame'
 import { WordRushGame } from '../../_components/WordRushGame'
@@ -28,7 +27,7 @@ export default function PlayPage({ params }: { params: { game: string } }) {
       duel: DuelGame, quiz: QuizGame, talk: TalkGame, poison: PoisonGame, hotseat: HotSeatGame,
       rush: WordRushGame, memory: MemoryGame, domino: DominoGame, dice: DiceGame,
     }[game.screen]
-    return <GameGate game={game}><Screen game={game} /></GameGate>
+    return <Screen game={game} />
   }
 
   return (

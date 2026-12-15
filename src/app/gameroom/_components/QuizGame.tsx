@@ -1,8 +1,7 @@
 'use client'
 
 // Culture Check and Cap or Facts: timed questions, solo or Pass & Play.
-// Runs on the phone; nothing is saved. Event timers apply when the guest
-// joined an event.
+// Runs on the phone; nothing is saved.
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -12,7 +11,7 @@ import { answer, capFactsItems, createQuiz, next, standings, triviaItems, turnOf
 import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
 import { Shell } from './Shell'
 import { PlayerList, cleanPlayers } from './Players'
-import { countPlay, DEFAULT_TIMERS, useGuestEvent, useNickname, useSound } from './guest'
+import { countPlay, DEFAULT_TIMERS, useNickname, useSound } from './guest'
 
 type Mode = 'solo' | 'pass'
 const COUNTS = [10, 15, 20]
@@ -21,9 +20,8 @@ const CAT_LABEL: Record<string, string> = Object.fromEntries(TRIVIA_CATEGORIES.m
 export function QuizGame({ game }: { game: GameInfo }) {
   const capFacts = game.id === 'cap-or-facts'
   const [nick] = useNickname()
-  const [event] = useGuestEvent()
   const { play: sfx } = useSound()
-  const seconds = (event?.timers || DEFAULT_TIMERS)[capFacts ? 'capFacts' : 'trivia']
+  const seconds = DEFAULT_TIMERS[capFacts ? 'capFacts' : 'trivia']
   const totalMs = seconds * 1000
 
   const [phase, setPhase] = useState<'setup' | 'handoff' | 'question' | 'done'>('setup')
@@ -107,7 +105,7 @@ export function QuizGame({ game }: { game: GameInfo }) {
             <p className="gr-eyebrow">{game.players} players</p>
             <h1 className="gr-marquee mt-2" style={{ fontSize: 'clamp(34px, 10vw, 52px)' }}>{game.name}</h1>
             <p className="gr-muted mt-3">{game.about}</p>
-            <p className="gr-hint mt-2 flex items-center gap-1.5"><Timer size={14} />{seconds} seconds a question{event ? ` at ${event.name}` : ''}</p>
+            <p className="gr-hint mt-2 flex items-center gap-1.5"><Timer size={14} />{seconds} seconds a question</p>
           </div>
 
           <div className="gr-field">
@@ -208,7 +206,7 @@ export function QuizGame({ game }: { game: GameInfo }) {
           </div>
           <div className="gr-card gr-card-pad grid gap-3">
             <p className="font-bold">Having a good time?</p>
-            <p className="gr-muted text-sm">A quick review helps DJ Maskoff bring the GameRoom to more events.</p>
+            <p className="gr-muted text-sm">A quick review helps DJ Maskoff keep the GameRoom growing.</p>
             <div className="flex flex-wrap gap-2">
               <Link href="/gameroom/review" className="gr-btn gr-btn-soft gr-btn-sm">Leave a review</Link>
               <a href={BOOKING_URL} className="gr-btn gr-btn-line gr-btn-sm">Book DJ Maskoff</a>

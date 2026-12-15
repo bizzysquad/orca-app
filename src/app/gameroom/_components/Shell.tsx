@@ -2,22 +2,29 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, CalendarDays, Gamepad2, Headphones, House, Lightbulb, MessageCircle, Radio, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, Brain, Gamepad2, Globe, Headphones, Heart, House, Joystick, Lightbulb, Menu, MessageCircle, PartyPopper, Spade, UserRound, Volume2, VolumeX, X } from 'lucide-react'
 import { checkNickname, NICK_MAX } from '@/lib/gameroom/filter'
-import { BOOKING_URL } from '@/lib/gameroom/registry'
-import { useGuestEvent, useNickname, useSound } from './guest'
+import { BOOKING_URL, CATEGORIES, MULTIPLAYER, type CategoryId } from '@/lib/gameroom/registry'
+import { useNickname, useSound } from './guest'
 import { IconDefs } from './GameIcon'
 
-type Tab = 'home' | 'games' | 'events' | 'review' | 'levelup'
+export type Tab = 'home' | CategoryId | 'multiplayer' | 'games' | 'review' | 'levelup'
 
-// Same six on the phone tab bar and the desktop nav.
-const NAV: { id: Tab | 'book'; label: string; desk: string; href: string; icon: typeof House }[] = [
+const CAT_ICON: Record<CategoryId, typeof House> = { cards: Spade, arcade: Joystick, trivia: Brain, party: PartyPopper, date: Heart }
+
+// The seven sections: phone tab bar and desktop nav.
+const NAV: { id: Tab; label: string; desk: string; href: string; icon: typeof House }[] = [
   { id: 'home', label: 'Home', desk: 'Home', href: '/gameroom', icon: House },
-  { id: 'games', label: 'All Games', desk: 'All Games', href: '/gameroom/games', icon: Gamepad2 },
-  { id: 'events', label: 'Events', desk: 'Live Events', href: '/gameroom/events', icon: CalendarDays },
-  { id: 'review', label: 'Review', desk: 'Review', href: '/gameroom/review', icon: MessageCircle },
-  { id: 'levelup', label: 'Suggest', desk: 'Suggest a Game', href: '/gameroom/level-up', icon: Lightbulb },
-  { id: 'book', label: 'Book DJ', desk: 'Book DJ Maskoff', href: BOOKING_URL, icon: Headphones },
+  ...CATEGORIES.map(c => ({ id: c.id as Tab, label: c.short, desk: c.label, href: `/gameroom/${c.slug}`, icon: CAT_ICON[c.id] })),
+  { id: 'multiplayer', label: MULTIPLAYER.short, desk: MULTIPLAYER.label, href: `/gameroom/${MULTIPLAYER.slug}`, icon: Globe },
+]
+
+// Everything else lives in the menu.
+const MORE: { id: Tab | 'book'; label: string; href: string; icon: typeof House }[] = [
+  { id: 'games', label: 'Every game', href: '/gameroom/games', icon: Gamepad2 },
+  { id: 'review', label: 'Leave a review', href: '/gameroom/review', icon: MessageCircle },
+  { id: 'levelup', label: 'Suggest a game', href: '/gameroom/level-up', icon: Lightbulb },
+  { id: 'book', label: 'Book DJ Maskoff', href: BOOKING_URL, icon: Headphones },
 ]
 
 /**
@@ -30,16 +37,21 @@ export function Shell({ active, focus, back, bare, cta = true, children }: { act
   const [nick] = useNickname()
   const sound = useSound()
   const [editing, setEditing] = useState(false)
+  const [menu, setMenu] = useState(false)
 
   return (
     <>
       <IconDefs />
       <header className="gr-top" data-bare={bare ? 'true' : undefined}>
         <div className="gr-wrap gr-top-inner">
-          {back && (
+          {back ? (
             <Link href={back} className="gr-iconbtn" aria-label="Back">
               <ArrowLeft size={20} />
             </Link>
+          ) : (
+            <button type="button" className="gr-iconbtn" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(true)}>
+              <Menu size={20} />
+            </button>
           )}
           {!bare && (
             <Link href="/gameroom" className="gr-minilogo" aria-label="GameRoom home">
@@ -82,21 +94,19 @@ export function Shell({ active, focus, back, bare, cta = true, children }: { act
               </div>
             )}
             <div className="flex flex-wrap gap-x-5 gap-y-2 mt-6 text-sm gr-muted">
-              <Link href="/gameroom/games">All games</Link>
-              <Link href="/gameroom/events">Live events</Link>
-              <Link href="/gameroom/review">Leave a review</Link>
-              <Link href="/gameroom/level-up">Suggest a game</Link>
-              <a href={BOOKING_URL}>Book DJ Maskoff</a>
+              {CATEGORIES.map(c => <Link key={c.id} href={`/gameroom/${c.slug}`}>{c.label}</Link>)}
+              <Link href={`/gameroom/${MULTIPLAYER.slug}`}>{MULTIPLAYER.label}</Link>
+              {MORE.map(m => m.id === 'book' ? <a key={m.id} href={m.href}>{m.label}</a> : <Link key={m.id} href={m.href}>{m.label}</Link>)}
             </div>
             <p className="text-xs mt-4" style={{ color: 'var(--gr-dim)' }}>
               Free to play. No accounts. Points are just for fun and have no cash value. Your nickname stays on this phone.
             </p>
           </footer>
           <div className="gr-tabbar-space" />
-          <nav className="gr-tabbar" aria-label="GameRoom">
+          <nav className="gr-tabbar" aria-label="GameRoom sections">
             {NAV.map(({ id, label, href, icon: Icon }) => (
               <Link key={id} href={href} aria-current={id === active ? 'page' : undefined}>
-                <Icon size={22} />
+                <Icon size={21} />
                 {label}
               </Link>
             ))}
@@ -104,25 +114,35 @@ export function Shell({ active, focus, back, bare, cta = true, children }: { act
         </>
       )}
 
+      {menu && <MenuSheet active={active} onClose={() => setMenu(false)} />}
       {editing && <NicknameSheet onClose={() => setEditing(false)} />}
     </>
   )
 }
 
-/** "You're at <event>" strip for guests who joined by QR code. */
-export function EventBanner() {
-  const [event, setEvent] = useGuestEvent()
-  if (!event) return null
+function MenuSheet({ active, onClose }: { active?: Tab; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const row = (id: string, label: string, href: string, Icon: typeof House, external = false) => {
+    const body = <><Icon size={20} /><span>{label}</span></>
+    return external
+      ? <a key={id} href={href} className="gr-menu-row">{body}</a>
+      : <Link key={id} href={href} className="gr-menu-row" aria-current={id === active ? 'page' : undefined} onClick={onClose}>{body}</Link>
+  }
   return (
-    <div className="gr-wrap pt-4">
-      <div className="gr-frame rounded-[16px] flex flex-wrap items-center gap-3 px-4 py-3" style={{ boxShadow: '0 0 24px -10px var(--gr-gold)' }}>
-        <Radio size={18} className="gr-lime flex-none" />
-        <p className="flex-1 min-w-0 font-bold">
-          <Link href={`/gameroom/e/${event.slug}`} className="no-underline" style={{ color: 'inherit' }}>You&apos;re at {event.name}</Link>
-          {event.venue && <span className="gr-muted font-medium">, {event.venue}</span>}
-        </p>
-        <button type="button" className="gr-btn gr-btn-line gr-btn-sm" onClick={() => setEvent(null)}>Leave</button>
-      </div>
+    <div className="gr-menu-bg" onClick={onClose}>
+      <nav className="gr-menu" aria-label="GameRoom menu" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3">
+          <span className="gr-minilogo"><small>DJ Maskoff Presents</small><b><span className="gr-chrome-text">Game</span><span className="gr-red-text">Room</span></b></span>
+          <button type="button" className="gr-iconbtn" aria-label="Close menu" onClick={onClose} autoFocus><X size={20} /></button>
+        </div>
+        {NAV.map(n => row(n.id, n.desk, n.href, n.icon))}
+        <div className="my-2 h-px" style={{ background: 'var(--gr-line-hi)' }} />
+        {MORE.map(m => row(m.id, m.label, m.href, m.icon, m.id === 'book'))}
+      </nav>
     </div>
   )
 }

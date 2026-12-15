@@ -2,59 +2,55 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
-import { ArrowRight, CalendarDays, Disc3, Gamepad2, Lightbulb, Star, Users, Wifi } from 'lucide-react'
-import { BOOKING_URL, GAMES } from '@/lib/gameroom/registry'
-import { Shell, NicknameSheet, EventBanner } from './_components/Shell'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Globe, Lightbulb, Shuffle, Star } from 'lucide-react'
+import { BOOKING_URL, CATEGORIES, GAMES, gameById, type GameInfo } from '@/lib/gameroom/registry'
+import { Shell, NicknameSheet } from './_components/Shell'
 import { gameHref } from './_components/GameCard'
 import { GameIcon } from './_components/GameIcon'
-import { useGuestEvent, useNickname } from './_components/guest'
+import { GameTile } from './_components/GameTile'
+import { useNickname, useRecent } from './_components/guest'
 
-// Lounge order. Quick Play sits under the grid as a wide tile.
-const ORDER = ['spades', 'domino-lounge', 'pick-your-poison', 'culture-check', 'dice-district', 'cap-or-facts',
-  'table-talk', 'hot-seat', 'word-rush', 'four-in-a-row', 'tic-tac-throwdown', 'memory-mix']
-const SUB: Record<string, string> = {
-  'domino-lounge': 'Classic draw',
-  'pick-your-poison': 'This or that',
-  'dice-district': 'Push your luck',
-  'hot-seat': 'Answer fast',
-  'word-rush': 'Beat the clock',
-  'memory-mix': 'Flip and match',
-  spades: 'House game',
-  'culture-check': 'Trivia',
-  'cap-or-facts': 'True or false',
-  'table-talk': 'Conversation',
-  'four-in-a-row': 'Strategy',
-  'tic-tac-throwdown': 'Quick rounds',
-}
+const PLAYABLE = GAMES.filter(g => g.status !== 'soon')
+// Shown as Popular until enough real plays come in.
+const HOUSE_PICKS = ['spades', 'domino-lounge', 'culture-check', 'pick-your-poison', 'dice-district', 'hot-seat']
+// One featured game a day, in this rotation.
+const FEATURED = ['domino-lounge', 'pick-your-poison', 'spades', 'culture-check', 'dice-district', 'hot-seat', 'word-rush', 'table-talk', 'memory-mix', 'four-in-a-row']
 
 export default function GameRoomHome() {
   const router = useRouter()
   const [nick] = useNickname()
   const [naming, setNaming] = useState(false)
-  const [event] = useGuestEvent()
-  // At an event, only the games the host left on.
-  const playable = GAMES.filter(g => g.status !== 'soon' && (!event || event.games.includes(g.id)))
-    .sort((a, b) => rank(a.id) - rank(b.id))
-  const quickPool = playable.filter(g => g.status === 'ready')
+  const recentIds = useRecent()
+  const [popularIds, setPopularIds] = useState<string[]>([])
+
+  useEffect(() => {
+    fetch('/api/gameroom/stats').then(r => r.json()).then(d => { if (Array.isArray(d.popular)) setPopularIds(d.popular) }).catch(() => {})
+  }, [])
+
+  const recent = recentIds.map(gameById).filter((g): g is GameInfo => !!g && g.status !== 'soon')
+  const popular = useMemo(() => {
+    const ids = [...popularIds, ...HOUSE_PICKS].filter((id, i, a) => a.indexOf(id) === i)
+    return ids.map(gameById).filter((g): g is GameInfo => !!g && g.status !== 'soon').slice(0, 6)
+  }, [popularIds])
+  const featured = gameById(FEATURED[Math.floor(Date.now() / 86_400_000) % FEATURED.length])!
 
   const quickPlay = () => {
-    const g = quickPool[Math.floor(Math.random() * quickPool.length)]
+    const pool = PLAYABLE.filter(g => g.status === 'ready')
+    const g = pool[Math.floor(Math.random() * pool.length)]
     if (g) router.push(gameHref(g))
   }
 
   return (
     <Shell active="home" bare cta={false}>
-      <EventBanner />
-
       {/* logo + main actions */}
-      <section className="gr-wrap pt-2 pb-7 md:pt-6">
+      <section className="gr-wrap pt-1 pb-6 md:pt-4">
         <Logo />
-        <div className="gr-hero-cta mt-7">
-          <a href="#lounge" className="gr-btn gr-btn-go gr-btn-caps gr-slant"><span className="flex items-center gap-2"><Gamepad2 size={21} />Play games</span></a>
-          <Link href="/gameroom/events" className="gr-btn gr-btn-line gr-btn-caps gr-slant"><span className="flex items-center gap-2"><CalendarDays size={20} />Live events</span></Link>
+        <div className="gr-hero-cta mt-6">
+          <button type="button" className="gr-btn gr-btn-go gr-btn-caps gr-slant" onClick={quickPlay}><span className="flex items-center gap-2"><Shuffle size={20} />Quick play</span></button>
+          <Link href="/gameroom/multiplayer" className="gr-btn gr-btn-line gr-btn-caps gr-slant"><span className="flex items-center gap-2"><Globe size={20} />Play friends</span></Link>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 text-center">
           {nick ? (
             <>
               <p className="font-bold">You&apos;re in, <span className="gr-lime">{nick}</span>.</p>
@@ -62,57 +58,34 @@ export default function GameRoomHome() {
             </>
           ) : (
             <>
-              <p className="gr-muted">Free games on your phone. No app, no account.</p>
+              <p className="gr-muted">Free games, no account needed.</p>
               <button type="button" className="font-bold gr-lime underline underline-offset-4" style={{ minHeight: 44 }} onClick={() => setNaming(true)}>Pick a nickname</button>
             </>
           )}
         </div>
       </section>
 
-      {/* the lounge */}
-      <section id="lounge" className="gr-wrap pb-6" aria-labelledby="gr-lounge-h" style={{ scrollMarginTop: 16 }}>
-        <h2 id="gr-lounge-h" className="gr-rule-title mb-5">{event ? 'Tonight' : 'Game Lounge'}</h2>
-        <div className="gr-lounge">
-          {playable.map(g => (
-            <Link key={g.id} href={gameHref(g)} className="gr-tile" style={{ ['--tile' as string]: g.accent }}>
-              <span className="gr-tile-in">
-                <GameIcon id={g.id} className="gr-tile-icon" />
-                <span className="grid">
-                  <span className="gr-tile-name">{g.name}</span>
-                  {SUB[g.id] && <span className="gr-tile-sub">{SUB[g.id]}</span>}
-                </span>
-              </span>
-            </Link>
-          ))}
-          {quickPool.length > 0 && (
-            <button type="button" className="gr-tile" data-wide="true" style={{ ['--tile' as string]: '#ff3049' }} onClick={quickPlay}>
-              <span className="gr-tile-in">
-                <GameIcon id="quick-play" className="gr-tile-icon" />
-                <span className="grid">
-                  <span className="gr-tile-name">Quick Play</span>
-                  <span className="gr-tile-sub">Can&apos;t decide? We pick</span>
-                </span>
-              </span>
-            </button>
-          )}
-        </div>
-        <div className="mt-4 text-center">
-          <Link href="/gameroom/games" className="gr-muted font-bold text-sm underline underline-offset-4">See every game</Link>
-        </div>
+      {/* featured */}
+      <section className="gr-wrap pb-6" aria-label="Featured game">
+        <Link href={gameHref(featured)} className="gr-feature" style={{ ['--tile' as string]: featured.accent }}>
+          <div className="relative min-w-0">
+            <p className="gr-eyebrow" style={{ color: 'var(--gr-gold)' }}>Featured today</p>
+            <p className="gr-marquee gr-italic mt-2" style={{ fontSize: 'clamp(30px, 8.5vw, 48px)' }}>{featured.name}</p>
+            <p className="gr-muted mt-2 text-sm" style={{ maxWidth: 420 }}>{featured.hook}</p>
+            <span className="gr-btn gr-btn-go gr-btn-sm mt-4">Play now<ArrowRight size={16} /></span>
+          </div>
+          <GameIcon id={featured.id} className="gr-feature-icon" />
+        </Link>
       </section>
 
-      {/* ways to play */}
-      <section className="gr-wrap py-4" aria-label="Ways to play">
-        <div className="gr-modes">
-          <Link href="/gameroom/games"><Gamepad2 size={30} strokeWidth={1.6} />Solo play</Link>
-          <Link href="/gameroom/games"><Users size={30} strokeWidth={1.6} />Pass &amp; play</Link>
-          <div><Wifi size={30} strokeWidth={1.6} />Private room<em>Soon</em></div>
-          <div><Disc3 size={30} strokeWidth={1.6} />Live DJ mode<em>Soon</em></div>
-        </div>
-      </section>
+      {recent.length > 0 && <Row title="Recently played" games={recent} />}
+      <Row title="Popular" games={popular} />
+      {CATEGORIES.map(c => (
+        <Row key={c.id} title={c.label} href={`/gameroom/${c.slug}`} games={PLAYABLE.filter(g => g.cats.includes(c.id))} />
+      ))}
 
       {/* book + review + suggest */}
-      <section className="gr-wrap pt-5 pb-8 grid gap-3">
+      <section className="gr-wrap pt-4 pb-8 grid gap-3">
         <div className="grid grid-cols-2 gap-3">
           <a href={BOOKING_URL} className="gr-promo">
             <Turntable className="gr-promo-art" />
@@ -145,9 +118,18 @@ export default function GameRoomHome() {
   )
 }
 
-function rank(id: string) {
-  const i = ORDER.indexOf(id)
-  return i === -1 ? ORDER.length : i
+function Row({ title, href, games }: { title: string; href?: string; games: GameInfo[] }) {
+  if (!games.length) return null
+  return (
+    <section className="gr-wrap pb-5" aria-label={title}>
+      <div className="gr-row-head">
+        <h2>{title}</h2>
+        {href && <Link href={href}>See all</Link>}
+      </div>
+      {/* Keyed on its contents: a reorder remounts it, so scroll snap cannot chase a moved tile. */}
+      <div className="gr-row" key={games.map(g => g.id).join()}>{games.map(g => <GameTile key={g.id} game={g} />)}</div>
+    </section>
+  )
 }
 
 function Logo() {
