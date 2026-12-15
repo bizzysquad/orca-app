@@ -23,6 +23,7 @@ import {
 import { Segmented } from '@/components/layout/CustomizePanel'
 import { MonthSwitcher } from '@/components/ui/kit'
 import LogGigSheet, { PAY_METHODS } from './LogGigSheet'
+import ReviewsPanel from './ReviewsPanel'
 import {
   RECURRING_KEY, WEEKDAYS, type GigSeries, reconcileSeries, readSeries, describeSeries, localISO, isEditableOccurrence,
 } from '@/lib/djRecurring'
@@ -1058,7 +1059,6 @@ export default function DJPage() {
   const [quoteAmount, setQuoteAmount] = useState('')
   const [depositAmount, setDepositAmount] = useState('')
   const [paymentLink, setPaymentLink] = useState('')
-  const [testimonials, setTestimonials] = useState<any[]>([])
   const [websitePhotos, setWebsitePhotos] = useState<any[]>([])
   const [photoUploadError, setPhotoUploadError] = useState('')
   // Website content editing
@@ -1322,7 +1322,6 @@ export default function DJPage() {
 
   useEffect(() => {
     if (activeSection === 'settings') {
-      fetch('/api/dj/testimonials').then(r => (r.ok ? r.json() : null)).then(d => { if (d?.all) setTestimonials(d.all) }).catch(() => {})
       fetch('/api/dj/photos').then(r => (r.ok ? r.json() : null)).then(d => {
         if (d?.photos) {
           setWebsitePhotos(d.photos)
@@ -1901,22 +1900,7 @@ export default function DJPage() {
                   </div>
                 </Panel>
 
-                <Panel>
-                  <PanelTitle title="Customer reviews" sub="Posted by customers from your website" right={<span className="text-[13px] tnum" style={{ color: theme.subtext }}>{testimonials.length}</span>} />
-                  {testimonials.length === 0 ? <p className="text-[13px]" style={{ color: theme.subtext }}>No customer reviews yet.</p> : (
-                    <ul>
-                      {testimonials.map((t: any, i: number) => (
-                        <li key={t.id} className="flex items-start gap-3 py-2.5" style={{ borderTop: i ? `1px solid ${theme.border}` : undefined }}>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-medium truncate" style={{ color: theme.text }}>{t.name} <span className="font-normal" style={{ color: theme.subtext }}>{t.event_type}</span></p>
-                            <p className="text-[12px] line-clamp-2" style={{ color: theme.subtext }}>{t.review}</p>
-                          </div>
-                          <Button size="sm" variant="ghost" onClick={() => { fetch('/api/dj/testimonials', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id, status: 'deleted' }) }).then(() => setTestimonials(prev => prev.filter(x => x.id !== t.id))) }}>Delete</Button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Panel>
+                <ReviewsPanel />
 
                 <Panel className="md:col-span-2">
                   <PanelTitle title="Sample testimonials" sub="Shown on the site when there are no customer reviews" right={<Button size="sm" onClick={() => setSiteTestimonials([...siteTestimonials, { name: '', event: '', quote: '' }])}><Plus size={13} /> Add</Button>} />

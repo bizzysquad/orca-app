@@ -290,10 +290,11 @@ export default function MaskOffDJPage() {
 
     const fetchTestimonials = async () => {
       try {
-        const res = await fetch('/api/dj/testimonials', { cache: 'no-store' })
+        // Shared review table: approved reviews from this site and GameRoom.
+        const res = await fetch('/api/reviews', { cache: 'no-store' })
         if (!res.ok) return
         const data = await res.json()
-        setTestimonials(data.testimonials || data || [])
+        setTestimonials((data.reviews || []).map((r: any) => ({ id: r.id, name: r.name, event_type: r.event_name || '', rating: r.rating, review: r.review, created_at: r.created_at })))
       } catch {}
     }
 
@@ -408,14 +409,13 @@ export default function MaskOffDJPage() {
     if (!testimForm.name || !testimForm.review) return
     setTestimSubmitting(true)
     try {
-      const res = await fetch('/api/dj/testimonials', {
+      const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(testimForm),
+        body: JSON.stringify({ ...testimForm, source: 'website' }),
       })
+      // New reviews wait for approval, so they are not added to the list here.
       if (res.ok) {
-        const data = await res.json()
-        setTestimonials(prev => [data.testimonial || testimForm, ...prev])
         setTestimForm({ name: '', event_type: '', rating: 5, review: '' })
         setTestimSuccess(true)
         setTimeout(() => setTestimSuccess(false), 4000)
@@ -1712,7 +1712,7 @@ export default function MaskOffDJPage() {
                 border: `1px solid ${C.green}`,
                 marginBottom: 16,
               }}>
-                Thank you! Your review has been submitted.
+                Thank you! Your review will appear here once it has been approved.
               </div>
             )}
 

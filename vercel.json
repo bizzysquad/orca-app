@@ -2,5 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "crons": [{ "path": "/api/crookedrumors/events/reminders", "schedule": "0 15 * * *" }]
+  "crons": [
+    { "path": "/api/crookedrumors/events/reminders", "schedule": "0 15 * * *" },
+    { "path": "/api/gameroom/cleanup", "schedule": "0 9 * * *" }
+  ]
 }

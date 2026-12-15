@@ -182,8 +182,8 @@ export default function DashboardPage() {
         setNewQuoteCount(d.bookings.filter((b: any) => b.status === 'pending' && !['__DJ_GIG__', '__DJ_BLOCK__', '__BIZZYPLUG__'].includes(b.client_name)).length)
       }
     }).catch(() => {})
-    fetch('/api/dj/testimonials').then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d?.all) setNewTestimonialCount(d.all.filter((t: any) => t.created_at && Date.now() - new Date(t.created_at).getTime() < 7 * 86400000).length)
+    fetch('/api/reviews/admin').then(r => (r.ok ? r.json() : null)).then(d => {
+      if (d?.reviews) setNewTestimonialCount(d.reviews.filter((t: any) => t.created_at && Date.now() - new Date(t.created_at).getTime() < 7 * 86400000).length)
     }).catch(() => {})
 
     // Priorities: scan six months back and forward for calendar dots

@@ -1,0 +1,14 @@
+{
+  "name": "DJ Maskoff Presents: GameRoom",
+  "short_name": "GameRoom",
+  "description": "Good Music. Good People. Good Games.",
+  "start_url": "/gameroom",
+  "scope": "/gameroom",
+  "display": "standalone",
+  "background_color": "#0b0a0f",
+  "theme_color": "#0b0a0f",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/gameroom/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

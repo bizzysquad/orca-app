@@ -1,0 +1,38 @@
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import { gameById } from '@/lib/gameroom/registry'
+import { Shell } from '../../_components/Shell'
+import { GameArt } from '../../_components/GameArt'
+import { DuelGame } from '../../_components/DuelGame'
+
+export function generateMetadata({ params }: { params: { game: string } }) {
+  const g = gameById(params.game)
+  return { title: g ? `${g.name} | GameRoom` : 'GameRoom' }
+}
+
+export default function PlayPage({ params }: { params: { game: string } }) {
+  const game = gameById(params.game)
+  if (!game) notFound()
+  if (game.status === 'external' && game.href) redirect(game.href)
+  if (game.status === 'ready' && game.screen === 'duel') return <DuelGame game={game} />
+
+  return (
+    <Shell back="/gameroom/games">
+      <section className="gr-narrow pt-8 grid gap-5">
+        <div className="gr-card overflow-hidden">
+          <GameArt id={game.id} accent={game.accent} className="gr-game-art" />
+        </div>
+        <div>
+          <span className="gr-chip gr-chip-soon">Coming soon</span>
+          <h1 className="gr-marquee mt-3" style={{ fontSize: 'clamp(32px, 9vw, 48px)' }}>{game.name}</h1>
+          <p className="gr-muted mt-3">{game.about}</p>
+        </div>
+        <p>This one is still being built. Want a say in how it plays?</p>
+        <div className="grid grid-cols-2 gap-3">
+          <Link href="/gameroom/games" className="gr-btn gr-btn-line">Play something else</Link>
+          <Link href="/gameroom/level-up" className="gr-btn gr-btn-go">Share an idea</Link>
+        </div>
+      </section>
+    </Shell>
+  )
+}

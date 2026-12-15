@@ -25,6 +25,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/crookedrumor${crMatch[1] || ''}${request.nextUrl.search}`, request.url))
   }
 
+  // DJ Maskoff's booking site lives at /maskoffdadj. /djmaskoff (any casing,
+  // with or without a dash) is the address on GameRoom and printed material.
+  if (/^\/dj-?maskoff(\/.*)?$/i.test(pathname)) {
+    return NextResponse.redirect(new URL(`/maskoffdadj${request.nextUrl.search}`, request.url))
+  }
+
+  // GameRoom's canonical path is lowercase /gameroom.
+  const grMatch = pathname.match(/^\/game-?room(\/.*)?$/i)
+  if (grMatch && !/^\/gameroom(\/|$)/.test(pathname) && !pathname.includes('.')) {
+    return NextResponse.redirect(new URL(`/gameroom${grMatch[1] || ''}${request.nextUrl.search}`, request.url))
+  }
+
   // Skip middleware entirely for static assets and API routes
   // (API routes handle their own auth)
   if (
@@ -71,7 +83,10 @@ export async function middleware(request: NextRequest) {
     // Spades HQ has its own invitation / director sessions, enforced by
     // /api/spades/* (see src/lib/spades/service.ts).
     pathname === '/spades' ||
-    pathname.startsWith('/spades/')
+    pathname.startsWith('/spades/') ||
+    // GameRoom is guest only (nickname, no account).
+    pathname === '/gameroom' ||
+    pathname.startsWith('/gameroom/')
   if (isPublicPage) {
     return NextResponse.next()
   }
