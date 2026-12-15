@@ -490,3 +490,70 @@
 @media (prefers-reduced-motion: reduce) {
   .gr-root *, .gr-root *::before, .gr-root *::after { animation: none !important; transition: none !important; }
 }
+
+/* ─── Memory Mix ─── */
+.gr-mem { aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: pointer; perspective: 700px; }
+.gr-mem:disabled { cursor: default; }
+.gr-mem-in { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.32s ease; transform-style: preserve-3d; }
+.gr-mem[data-open='true'] .gr-mem-in { transform: rotateY(180deg); }
+.gr-mem-back, .gr-mem-face {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1.5px solid transparent;
+}
+.gr-mem-back {
+  font-size: 26px;
+  background:
+    repeating-linear-gradient(135deg, rgba(244, 192, 90, 0.07) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #2a1c16, #120b09) padding-box,
+    var(--gr-gold-edge) border-box;
+}
+.gr-mem-face { transform: rotateY(180deg); background: linear-gradient(180deg, #2a1e19, #150e0b) padding-box, var(--gr-gold-edge) border-box; }
+.gr-mem-face svg { filter: drop-shadow(0 0 10px currentColor); }
+.gr-mem[data-matched='true'] .gr-mem-face { box-shadow: 0 0 18px -6px var(--gr-gold); opacity: 0.85; }
+
+/* ─── Domino Lounge ─── */
+.gr-dom {
+  --u: 22px;
+  display: inline-flex; align-items: stretch; flex: none;
+  width: calc(var(--u) * 2 + 2px); height: var(--u);
+  border-radius: 6px; padding: 2px;
+  background: linear-gradient(180deg, #fffaf0, #e2d6bd);
+  box-shadow: 0 2px 0 #9c8a6a, 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+.gr-dom[data-vertical='true'] { flex-direction: column; width: var(--u); height: calc(var(--u) * 2 + 2px); }
+.gr-dom:not([data-small]) { --u: 34px; border-radius: 8px; padding: 3px; }
+.gr-dom[data-end='true'] { box-shadow: 0 2px 0 #9c8a6a, 0 0 0 2px var(--gr-gold), 0 0 14px -2px var(--gr-gold); }
+.gr-dom-half { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 1px; }
+.gr-dom-half > span { display: block; }
+.gr-dom .gr-pip { margin: 16%; border-radius: 50%; background: #1b120f; }
+.gr-dom-bar { flex: none; width: 1.5px; background: #9c8a6a; margin: 2px 0; }
+.gr-dom[data-vertical='true'] .gr-dom-bar { width: auto; height: 1.5px; margin: 0 2px; }
+.gr-dom-back { width: 12px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, #3a2a1f, #1c130f); border: 1px solid rgba(244, 192, 90, 0.35); }
+.gr-dom-table {
+  border-radius: 20px; padding: 16px 10px; min-height: 120px;
+  background: radial-gradient(90% 90% at 50% 40%, #1c3a2a, #0e1f17 70%, #0a1510);
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 0 0 1.5px rgba(244, 192, 90, 0.45);
+}
+.gr-dom-pick { padding: 4px; border-radius: 12px; border: 0; background: transparent; cursor: pointer; transition: transform 0.12s ease; }
+.gr-dom-pick[data-ok='true'] { box-shadow: 0 0 0 2px rgba(244, 192, 90, 0.7), 0 0 16px -4px var(--gr-gold); }
+.gr-dom-pick[data-ok='true']:hover { transform: translateY(-3px); }
+.gr-dom-pick[data-picked='true'] { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--gr-red), 0 0 18px -2px var(--gr-red); }
+.gr-dom-pick:disabled { opacity: 0.45; cursor: default; }
+
+/* ─── Dice District ─── */
+.gr-die {
+  width: 66px; height: 66px; padding: 8px; border-radius: 16px; cursor: pointer;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  background: linear-gradient(180deg, #ff5466, #c8001f); border: 1px solid #5a0010;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 6px 0 #6e0012, 0 10px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.gr-die .gr-pip { margin: 18%; border-radius: 50%; background: #fff; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25); }
+.gr-die[data-sel='true'] { transform: translateY(-6px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 0 0 3px var(--gr-gold), 0 0 22px -2px var(--gr-gold); }
+.gr-die:disabled { cursor: default; }
+.gr-die[data-rolling='true'] { animation: gr-shake 0.38s ease; }
+@keyframes gr-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateY(-4px); } 75% { transform: rotate(12deg) translateY(-2px); } }
+.gr-lounge .gr-tile[data-wide='true'] { grid-column: 1 / -1; }

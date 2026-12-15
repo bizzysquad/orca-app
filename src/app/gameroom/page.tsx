@@ -4,16 +4,22 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ArrowRight, CalendarDays, Disc3, Gamepad2, Lightbulb, Star, Users, Wifi } from 'lucide-react'
-import { BOOKING_URL, GAMES, gameById, type GameInfo } from '@/lib/gameroom/registry'
+import { BOOKING_URL, GAMES } from '@/lib/gameroom/registry'
 import { Shell, NicknameSheet, EventBanner } from './_components/Shell'
 import { gameHref } from './_components/GameCard'
 import { GameIcon } from './_components/GameIcon'
 import { useGuestEvent, useNickname } from './_components/guest'
 
-// Lounge order, then Quick Play, then the two headline games on the way.
-const ORDER = ['spades', 'culture-check', 'cap-or-facts', 'table-talk', 'four-in-a-row', 'tic-tac-throwdown']
-const LOUNGE_SOON = ['domino-lounge', 'dice-district']
+// Lounge order. Quick Play sits under the grid as a wide tile.
+const ORDER = ['spades', 'domino-lounge', 'pick-your-poison', 'culture-check', 'dice-district', 'cap-or-facts',
+  'table-talk', 'hot-seat', 'word-rush', 'four-in-a-row', 'tic-tac-throwdown', 'memory-mix']
 const SUB: Record<string, string> = {
+  'domino-lounge': 'Classic draw',
+  'pick-your-poison': 'This or that',
+  'dice-district': 'Push your luck',
+  'hot-seat': 'Answer fast',
+  'word-rush': 'Beat the clock',
+  'memory-mix': 'Flip and match',
   spades: 'House game',
   'culture-check': 'Trivia',
   'cap-or-facts': 'True or false',
@@ -30,7 +36,6 @@ export default function GameRoomHome() {
   // At an event, only the games the host left on.
   const playable = GAMES.filter(g => g.status !== 'soon' && (!event || event.games.includes(g.id)))
     .sort((a, b) => rank(a.id) - rank(b.id))
-  const soon = LOUNGE_SOON.map(gameById).filter((g): g is GameInfo => !!g)
   const quickPool = playable.filter(g => g.status === 'ready')
 
   const quickPlay = () => {
@@ -80,28 +85,16 @@ export default function GameRoomHome() {
             </Link>
           ))}
           {quickPool.length > 0 && (
-            <button type="button" className="gr-tile" style={{ ['--tile' as string]: '#ff3049' }} onClick={quickPlay}>
+            <button type="button" className="gr-tile" data-wide="true" style={{ ['--tile' as string]: '#ff3049' }} onClick={quickPlay}>
               <span className="gr-tile-in">
                 <GameIcon id="quick-play" className="gr-tile-icon" />
                 <span className="grid">
                   <span className="gr-tile-name">Quick Play</span>
-                  <span className="gr-tile-sub">Random game</span>
+                  <span className="gr-tile-sub">Can&apos;t decide? We pick</span>
                 </span>
               </span>
             </button>
           )}
-          {soon.map(g => (
-            <div key={g.id} className="gr-tile" data-soon="true" style={{ ['--tile' as string]: g.accent }} aria-label={`${g.name}, coming soon`}>
-              <span className="gr-tile-flag">Soon</span>
-              <span className="gr-tile-in">
-                <GameIcon id={g.id} className="gr-tile-icon" />
-                <span className="grid">
-                  <span className="gr-tile-name">{g.name}</span>
-                  <span className="gr-tile-sub">On the way</span>
-                </span>
-              </span>
-            </div>
-          ))}
         </div>
         <div className="mt-4 text-center">
           <Link href="/gameroom/games" className="gr-muted font-bold text-sm underline underline-offset-4">See every game</Link>

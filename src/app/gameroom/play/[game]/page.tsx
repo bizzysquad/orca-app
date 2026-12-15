@@ -7,6 +7,12 @@ import { DuelGame } from '../../_components/DuelGame'
 import { QuizGame } from '../../_components/QuizGame'
 import { TalkGame } from '../../_components/TalkGame'
 import { GameGate } from '../../_components/GameGate'
+import { PoisonGame } from '../../_components/PoisonGame'
+import { HotSeatGame } from '../../_components/HotSeatGame'
+import { WordRushGame } from '../../_components/WordRushGame'
+import { MemoryGame } from '../../_components/MemoryGame'
+import { DominoGame } from '../../_components/DominoGame'
+import { DiceGame } from '../../_components/DiceGame'
 
 export function generateMetadata({ params }: { params: { game: string } }) {
   const g = gameById(params.game)
@@ -18,7 +24,10 @@ export default function PlayPage({ params }: { params: { game: string } }) {
   if (!game) notFound()
   if (game.status === 'external' && game.href) redirect(game.href)
   if (game.status === 'ready' && game.screen) {
-    const Screen = { duel: DuelGame, quiz: QuizGame, talk: TalkGame }[game.screen]
+    const Screen = {
+      duel: DuelGame, quiz: QuizGame, talk: TalkGame, poison: PoisonGame, hotseat: HotSeatGame,
+      rush: WordRushGame, memory: MemoryGame, domino: DominoGame, dice: DiceGame,
+    }[game.screen]
     return <GameGate game={game}><Screen game={game} /></GameGate>
   }
 

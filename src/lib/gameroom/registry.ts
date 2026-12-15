@@ -14,7 +14,7 @@ export interface GameInfo {
   about: string
   status: GameStatus
   /** Which play screen runs it (ready games only). */
-  screen?: 'duel' | 'quiz' | 'talk'
+  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice'
   /** Where the card goes for games that live elsewhere (Spades). */
   href?: string
   modes: GameMode[]
@@ -57,33 +57,33 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: 'pick-your-poison', name: 'Pick Your Poison', hook: 'Two choices. Pick one. Defend it.',
-    about: 'Two scenarios, one choice. See where the room lands.',
-    status: 'soon', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#3EE07F',
+    about: 'Two choices hit the screen. Everybody picks one in secret, then the table sees the split. Defend your pick.',
+    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#3EE07F',
   },
   {
     id: 'hot-seat', name: 'The Hot Seat', hook: 'Answer fast. No dodging.',
-    about: 'Random questions on a timer. Pick your categories and keep the mature ones off if you want.',
-    status: 'soon', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#FF3049',
+    about: 'One player takes the seat. The table reads questions and the clock runs. Answer or dodge, and the most answers wins.',
+    status: 'ready', screen: 'hotseat', modes: ['pass'], players: '2 or more', kind: 'social', accent: '#FF3049',
   },
   {
     id: 'word-rush', name: 'Word Rush', hook: 'Name as many as you can before the buzzer.',
-    about: 'Get a category and a timer. Every valid answer scores.',
-    status: 'soon', modes: ['solo', 'pass'], players: '1 or more', kind: 'word', accent: '#3FD0FF',
+    about: 'Get a category and 60 seconds. Type as many answers as you can. Every real answer scores.',
+    status: 'ready', screen: 'rush', modes: ['solo', 'pass'], players: '1 or more', kind: 'word', accent: '#3FD0FF',
   },
   {
     id: 'memory-mix', name: 'Memory Mix', hook: 'Flip, match, beat the clock.',
     about: 'Find every matching pair before time runs out. Three difficulty levels.',
-    status: 'soon', modes: ['solo'], players: '1', kind: 'memory', accent: '#FF4FA3',
+    status: 'ready', screen: 'memory', modes: ['solo'], players: '1', kind: 'memory', accent: '#FF4FA3',
   },
   {
     id: 'domino-lounge', name: 'Domino Lounge', hook: 'Slap them down. Count your fives.',
-    about: 'Classic dominoes for two to four players, against the computer or your table.',
-    status: 'soon', modes: ['solo', 'pass'], players: '2 to 4', kind: 'tabletop', accent: '#F4C05A',
+    about: 'Classic draw dominoes with a double six set. Match the ends, draw when you are stuck, first to 100 points wins.',
+    status: 'ready', screen: 'domino', modes: ['solo', 'pass'], players: '2', kind: 'tabletop', accent: '#F4C05A',
   },
   {
     id: 'dice-district', name: 'Dice District', hook: 'Roll, bank and talk a little trash.',
-    about: 'Fast dice games for the whole table. Points only, never money.',
-    status: 'soon', modes: ['pass'], players: '2 or more', kind: 'tabletop', accent: '#FF3049',
+    about: 'Roll six dice, keep what scores, then push your luck or bank it. Roll nothing and you lose the turn. Points only, never money.',
+    status: 'ready', screen: 'dice', modes: ['solo', 'pass'], players: '2 or more', kind: 'tabletop', accent: '#FF3049',
   },
 ]
 

@@ -50,10 +50,10 @@ test('table talk: every deck has cards, only After Dark is mature', () => {
   for (const c of TALK_CARDS) assert.ok(!DASH.test(c.text), `${c.id} has a dash`)
 })
 
-test('registry: the five Phase 1 games are playable, each with a screen', () => {
-  const ready = GAMES.filter(g => g.status === 'ready')
-  assert.deepEqual(ready.map(g => g.id).sort(), ['cap-or-facts', 'culture-check', 'four-in-a-row', 'table-talk', 'tic-tac-throwdown'])
-  for (const g of ready) assert.ok(g.screen, g.id)
+test('registry: every game is playable, each with a screen (Spades lives at /spades)', () => {
+  assert.ok(GAMES.every(g => g.status === 'ready' || g.status === 'external'))
+  for (const g of GAMES.filter(x => x.status === 'ready')) assert.ok(g.screen, g.id)
+  assert.equal(GAMES.filter(g => g.status === 'ready').length, 11)
 })
 
 // ─── quiz engine ──────────────────────────────────────────────────────────
@@ -167,7 +167,7 @@ test('events: slugs, status moves and what guests can see', () => {
   const pub = toPublicEvent(row)!
   assert.ok(!pub.games.includes('tic-tac-throwdown'))
   assert.ok(pub.games.includes('spades') && pub.games.includes('culture-check'))
-  assert.ok(!pub.games.includes('hot-seat'), 'games still being built are not listed')
+  assert.ok(pub.games.includes('hot-seat') && pub.games.includes('domino-lounge'))
   assert.equal(pub.mature, true)
   assert.ok(!('id' in pub) && !('settings' in pub))
   assert.equal(toPublicEvent({ ...row, status: 'draft' }), null)
