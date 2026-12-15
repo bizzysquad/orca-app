@@ -10,15 +10,15 @@ import { ErrorBox, Loading, NoEvents, Shell } from '../_components/ui'
 function BracketView() {
   const t = useSearchParams().get('t')
   const { data, error, loading, online, reload } = useSpades<any>('public', { t, events: '1', games: '1' })
-  if (loading && !data) return <Shell active="bracket"><Loading /></Shell>
-  if (data?.noEvent) return <Shell active="bracket" online={online} viewer={data?.viewer}><div className="sp-wrap grid gap-4"><h1 className="sp-display text-4xl">Scores</h1><LiveGames games={data.liveGames || []} /></div><NoEvents viewer={data?.viewer} /></Shell>
-  if (!data?.tournament) return <Shell active="bracket" online={online}><div className="sp-wrap-narrow"><ErrorBox message={error || 'Not found'} onRetry={reload} /></div></Shell>
+  if (loading && !data) return <Shell active="tournaments"><Loading /></Shell>
+  if (data?.noEvent) return <Shell active="tournaments" online={online} viewer={data?.viewer}><div className="sp-wrap grid gap-4"><h1 className="sp-display text-4xl">Scores</h1><LiveGames games={data.liveGames || []} /></div><NoEvents viewer={data?.viewer} /></Shell>
+  if (!data?.tournament) return <Shell active="tournaments" online={online}><div className="sp-wrap-narrow"><ErrorBox message={error || 'Not found'} onRetry={reload} /></div></Shell>
   const T = data.tournament
   const champ = T.championTeamId ? data.teams.find((x: any) => x.id === T.championTeamId) : null
   const events: any[] = data.events || []
   const playing: any[] = data.registered || []
   return (
-    <Shell active="bracket" online={online} viewer={data.viewer}>
+    <Shell active="tournaments" online={online} viewer={data.viewer}>
       <div className="sp-wrap grid gap-4">
         <h1 className="sp-display text-4xl">Scores</h1>
         <LiveGames games={data.liveGames || []} />
@@ -49,7 +49,7 @@ function BracketView() {
             <h2 className="sp-display text-3xl mt-1">{T.useBracket ? 'Tournament bracket' : 'Games'}</h2>
           </div>
           <div className="flex gap-2">
-            {T.registrationOpen && !T.rosterLocked && <Link href="/spades#signup" className="sp-btn sp-btn-sm sp-btn-gold">Sign up</Link>}
+            {T.registrationOpen && !T.rosterLocked && <Link href="/spades/tournaments#signup" className="sp-btn sp-btn-sm sp-btn-gold">Sign up</Link>}
             <Link href={`/spades/display?t=${T.slug}`} className="sp-btn sp-btn-sm sp-btn-ghost">TV mode</Link>
           </div>
         </div>

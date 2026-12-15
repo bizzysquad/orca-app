@@ -59,7 +59,7 @@ export default function PlayAGame() {
       <div className="sp-wrap-narrow grid gap-5">
         <header className="text-center">
           <SpadeIcon size={40} className="mx-auto" />
-          <h1 className="sp-display text-4xl mt-2">Play a game</h1>
+          <h1 className="sp-display text-4xl mt-2">Play spades</h1>
           <p className="mt-2" style={{ color: 'var(--sp-muted)' }}>Real spades on your phone. Play the computer, or send friends a code and play together.</p>
         </header>
 

@@ -57,6 +57,16 @@ export interface Rules {
   // score at that table, and the seat (0 to 3) that dealt the first hand.
   scorekeeperPlayerId: string | null
   firstDealer: number | null
+  // Set on a tournament someone submitted from the public tournaments page.
+  // It stays hidden (status draft) until the director approves it.
+  submission: Submission | null
+}
+
+export interface Submission {
+  status: 'pending' | 'approved'
+  organizer: string
+  contact: string
+  submittedAt: string
 }
 
 export const DEFAULT_RULES: Rules = {
@@ -89,6 +99,7 @@ export const DEFAULT_RULES: Rules = {
   firstHandBidsItself: false,
   scorekeeperPlayerId: null,
   firstDealer: null,
+  submission: null,
 }
 
 // House rules for tournaments created from the director page: 10 points per
@@ -142,6 +153,19 @@ export function normalizeRules(raw: unknown): Rules {
     firstHandBidsItself: r.firstHandBidsItself === true,
     scorekeeperPlayerId: typeof r.scorekeeperPlayerId === 'string' && r.scorekeeperPlayerId ? r.scorekeeperPlayerId : null,
     firstDealer: typeof r.firstDealer === 'number' && Number.isInteger(r.firstDealer) && r.firstDealer >= 0 && r.firstDealer <= 3 ? r.firstDealer : null,
+    submission: cleanSubmission(r.submission),
+  }
+}
+
+function cleanSubmission(raw: unknown): Submission | null {
+  if (!raw || typeof raw !== 'object') return null
+  const x = raw as Record<string, unknown>
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+  return {
+    status: x.status === 'approved' ? 'approved' : 'pending',
+    organizer: str(x.organizer, 60),
+    contact: str(x.contact, 80),
+    submittedAt: str(x.submittedAt, 40),
   }
 }
 

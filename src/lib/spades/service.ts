@@ -1342,6 +1342,82 @@ export async function createTournament(store: Store, actor: Actor, input: {
 
 const T_EDITABLE = ['name', 'subtitle', 'venue', 'address', 'starts_at', 'ends_at', 'schedule_note', 'award'] as const
 
+// ─── tournaments submitted by the public ────────────────────────────────────
+// Anyone can submit a tournament from /spades/tournaments. It is saved as a
+// hidden draft with house rules and waits on the director page until the
+// owner approves it (it opens for sign ups) or declines it (it is deleted).
+
+const MAX_PENDING_SUBMISSIONS = 50
+
+export async function submitTournament(store: Store, input: {
+  name: unknown; startsAt?: unknown; venue?: unknown; target?: unknown; championship?: unknown; organizer: unknown; contact: unknown
+}) {
+  const name = cleanText(input.name, 'Tournament name', 120)
+  const organizer = cleanText(input.organizer, 'Your name', 60)
+  const contact = cleanText(input.contact, 'Phone or email', 80)
+  const venue = cleanText(input.venue, 'Where', 120, false) || null
+  let startsAt: string | null = null
+  if (typeof input.startsAt === 'string' && input.startsAt) {
+    const ms = Date.parse(input.startsAt)
+    if (!Number.isFinite(ms)) fail(400, 'Pick a valid date and time')
+    startsAt = new Date(ms).toISOString()
+  }
+  const target = input.target === undefined || input.target === null || input.target === '' ? 250 : Number(input.target)
+  if (!Number.isInteger(target) || target < 10 || target > 2000) fail(400, 'Play to must be a whole number from 10 to 2000')
+  const drafts = await store.select<TournamentRow>('sp_tournaments', { status: 'draft' }, { limit: 500 })
+  if (drafts.filter(t => normalizeRules(t.rules).submission?.status === 'pending').length >= MAX_PENDING_SUBMISSIONS) {
+    fail(429, 'There are a lot of tournaments waiting for review right now. Try again later.')
+  }
+  const rules = normalizeRules({
+    ...HOUSE_RULES, targetDefault: target, targetFinal: target, championship: input.championship === true,
+    submission: { status: 'pending', organizer, contact, submittedAt: nowIso(store) },
+  })
+  const base = slugify(name) || 'tournament'
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const slug = attempt === 0 ? base : `${base.slice(0, 52)}-${Math.floor(cryptoRandom() * 1e6).toString(36)}`
+    try {
+      await store.insert('sp_tournaments', {
+        id: uid(), slug, name, subtitle: null, venue, address: null, timezone: 'America/New_York', starts_at: startsAt, ends_at: null,
+        schedule_note: null, award: null, status: 'draft', capacity: 64, registration_open: false, waitlist_enabled: true, roster_locked: false,
+        bracket_published: false, is_featured: false, champion_team_id: null, rules, pulse: uid(), created_at: nowIso(store), updated_at: nowIso(store),
+        event_type: 'tournament', is_test: false, team_limit: 64, auto_start: false,
+      })
+      return { ok: true }
+    } catch (err) {
+      if (err instanceof StoreError && err.code === 'unique') continue
+      throw err
+    }
+  }
+  fail(409, 'Could not save that tournament. Try a slightly different name.')
+}
+
+async function pendingSubmission(store: Store, actor: Actor, tournamentId: unknown): Promise<TournamentRow> {
+  if (actor.kind !== 'owner') fail(403, 'Only the site owner can review submitted tournaments')
+  if (typeof tournamentId !== 'string' || !tournamentId) fail(400, 'Pick a tournament')
+  const t = (await store.select<TournamentRow>('sp_tournaments', { id: tournamentId }, { limit: 1 }))[0]
+  if (!t || t.status !== 'draft' || normalizeRules(t.rules).submission?.status !== 'pending') fail(404, 'That submission is no longer waiting for review')
+  return t
+}
+
+// Posts it with sign ups open. From here it is a normal tournament.
+export async function approveSubmission(store: Store, actor: Actor, input: { tournamentId: unknown }) {
+  const t = await pendingSubmission(store, actor, input.tournamentId)
+  const rules = normalizeRules(t.rules)
+  await store.update('sp_tournaments', { id: t.id }, {
+    status: 'registration', registration_open: true, rules: { ...rules, submission: { ...rules.submission, status: 'approved' } }, pulse: uid(), updated_at: nowIso(store),
+  })
+  await audit(store, actor, { tournamentId: t.id, action: 'tournament.approve_submission', after: { name: t.name, organizer: rules.submission?.organizer } })
+  return { ok: true, slug: t.slug }
+}
+
+// Deletes it. Nothing else references a pending submission.
+export async function declineSubmission(store: Store, actor: Actor, input: { tournamentId: unknown }) {
+  const t = await pendingSubmission(store, actor, input.tournamentId)
+  await store.remove('sp_tournaments', { id: t.id })
+  await audit(store, actor, { tournamentId: null, action: 'tournament.decline_submission', before: { name: t.name, organizer: normalizeRules(t.rules).submission?.organizer } })
+  return { ok: true }
+}
+
 export async function updateTournament(store: Store, actor: Actor, input: { tournamentId: string; patch: Record<string, any> }) {
   const t = await one<TournamentRow>(store, 'sp_tournaments', { id: input.tournamentId }, 'Tournament not found')
   requireDirector(actor, t.id)

@@ -102,7 +102,7 @@ export default function LiveTable() {
         <div className="sp-wrap-narrow grid gap-4 text-center">
           <h1 className="sp-display text-3xl">Table closed</h1>
           <p style={{ color: 'var(--sp-muted)' }}>{gone}</p>
-          <Link href="/spades/game" className="sp-btn sp-btn-gold sp-btn-block">Play a game</Link>
+          <Link href="/spades/game" className="sp-btn sp-btn-gold sp-btn-block">Play spades</Link>
         </div>
       </Shell>
     )
@@ -207,9 +207,24 @@ function JoinScreen({ view, code, onJoined }: { view: LiveView; code: string; on
   const [seat, setSeat] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  useEffect(() => { try { setName(localStorage.getItem(NAME_KEY) || '') } catch {} }, [])
+  const [invited, setInvited] = useState<0 | 1 | null>(null)
+  useEffect(() => {
+    try { setName(localStorage.getItem(NAME_KEY) || '') } catch {}
+    // An invite link names the team: ?team=1 or ?team=2.
+    const t = new URLSearchParams(window.location.search).get('team')
+    setInvited(t === '1' ? 0 : t === '2' ? 1 : null)
+  }, [])
   const open = (i: number) => (view.status === 'lobby' ? view.seats[i].kind === 'open' : view.status === 'playing' && view.seats[i].kind === 'bot' && !view.seats[i].covered)
   const anyOpen = [0, 1, 2, 3].some(open)
+  // Only offer the invited team's seats, unless that team is already full.
+  const team = invited !== null && TEAMS[invited].seats.some(open) ? invited : null
+  const shownTeams = team === null ? TEAMS : [TEAMS[team]]
+  const teammates = team === null ? [] : TEAMS[team].seats.map(i => view.seats[i]).filter(x => x.kind === 'human').map(x => x.name)
+  useEffect(() => {
+    if (team === null || seat !== null) return
+    const free = TEAMS[team].seats.filter(open)
+    if (free.length === 1) setSeat(free[0])
+  }, [team]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const join = async () => {
     if (!name.trim()) { setError('Enter your name.'); return }
@@ -242,8 +257,13 @@ function JoinScreen({ view, code, onJoined }: { view: LiveView; code: string; on
             <input className="sp-input" value={name} maxLength={20} autoComplete="nickname" onChange={e => setName(e.target.value)} placeholder="What your friends call you" />
           </label>
           <div className="grid gap-3">
-            <p className="sp-label">Pick a seat. Partners sit across from each other.</p>
-            {TEAMS.map(t => (
+            {team !== null ? (
+              <p className="sp-banner sp-banner-info text-sm">{teammates.length ? `You are invited to be ${teammates.join(' and ')}'s partner.` : `You are invited to play against ${TEAMS[1 - team].seats.map(i => view.seats[i]).filter(x => x.kind === 'human').map(x => x.name).join(' and ') || 'the host'}.`}</p>
+            ) : (
+              <p className="sp-label">Pick a seat. Partners sit across from each other.</p>
+            )}
+            {invited !== null && team === null && <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>The team you were invited to is full. Pick any open seat.</p>}
+            {shownTeams.map(t => (
               <div key={t.label} className="sp-card p-3 grid gap-2">
                 <p className="sp-label">{t.label}</p>
                 {t.seats.map(i => {
@@ -280,23 +300,31 @@ function Lobby({ view, busy, error, send, onLeave }: { view: LiveView; busy: boo
     try { await navigator.clipboard.writeText(text); setCopied(what) } catch { setCopied(null) }
     setTimeout(() => setCopied(null), 2000)
   }
-  const share = async () => {
-    const text = `Play spades with me on Spades HQ. Invite code ${view.code}`
+  // Team 1 = seats 0 and 2, team 2 = seats 1 and 3. "My team" is the
+  // sharer's own team.
+  const mine = view.you !== null && view.you % 2 === 1 ? 1 : 0
+  const openOn = (teamIndex: number) => TEAMS[teamIndex].seats.some(i => view.seats[i].kind === 'open')
+  const share = async (teamIndex: number, what: string) => {
+    const link = `${url}?team=${teamIndex + 1}`
+    const text = teamIndex === mine
+      ? `Be my partner in spades on Spades HQ. Table code ${view.code}`
+      : `Play spades against me on Spades HQ. Table code ${view.code}`
     if (navigator.share) {
-      try { await navigator.share({ title: 'Spades HQ', text, url }); return } catch {}
+      try { await navigator.share({ title: 'Spades HQ', text, url: link }); return } catch {}
     }
-    copy(`${text}\n${url}`, 'invite')
+    copy(`${text}\n${link}`, what)
   }
   return (
     <div className="sp-wrap-narrow grid gap-4">
       <div className="sp-card-paper p-5 text-center grid gap-2">
         <p className="sp-label">Invite code</p>
         <p className="sp-display sp-num" style={{ fontSize: 'clamp(30px, 11vw, 44px)', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{view.code}</p>
-        <p className="text-sm">Friends open orcafin.app/spades, tap Play a game, then Join with a code. Or send them the link.</p>
+        <p className="text-sm">Who are you inviting? The link puts them on that team. Someone who types the code at orcafin.app/spades (Play spades, then Join with a code) picks their own seat.</p>
         <div className="grid grid-cols-2 gap-2 mt-1">
-          <button className="sp-btn sp-btn-gold" onClick={share}>{copied === 'invite' ? 'Copied' : 'Share invite'}</button>
-          <button className="sp-btn" onClick={() => copy(view.code, 'code')}>{copied === 'code' ? 'Copied' : 'Copy code'}</button>
+          <button className="sp-btn sp-btn-gold" disabled={!openOn(mine)} onClick={() => share(mine, 'mine')}>{copied === 'mine' ? 'Copied' : openOn(mine) ? 'Invite to my team' : 'My team is full'}</button>
+          <button className="sp-btn sp-btn-gold" disabled={!openOn(1 - mine)} onClick={() => share(1 - mine, 'other')}>{copied === 'other' ? 'Copied' : openOn(1 - mine) ? 'Invite to other team' : 'Other team is full'}</button>
         </div>
+        <button className="sp-btn sp-btn-sm justify-self-center" onClick={() => copy(view.code, 'code')}>{copied === 'code' ? 'Copied' : 'Copy code only'}</button>
       </div>
 
       <p className="text-sm text-center" style={{ color: 'var(--sp-muted)' }}>{ruleSet(view.settings.rules).name}, {gameTypeLabel(view.settings.gamesToWin).toLowerCase()}. Partners sit across from each other.</p>

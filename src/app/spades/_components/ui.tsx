@@ -33,7 +33,7 @@ export function ConnectionBadge({ online }: { online: boolean }) {
 
 const NAV = [
   { href: '/spades', label: 'Home', key: 'home' },
-  { href: '/spades/bracket', label: 'Scores', key: 'bracket' },
+  { href: '/spades/tournaments', label: 'Tournaments', key: 'tournaments' },
   { href: '/spades/play', label: 'My Table', key: 'play' },
   { href: '/spades/winners', label: 'Winners', key: 'winners' },
   { href: '/spades/rules', label: 'Rules', key: 'rules' },

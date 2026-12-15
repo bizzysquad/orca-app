@@ -37,7 +37,7 @@ export async function findTournament(store: Store, slug?: string | null): Promis
   const featured = await store.select<TournamentRow>('sp_tournaments', { is_featured: true }, { limit: 1 })
   if (featured[0]) return featured[0]
   const latest = await store.select<TournamentRow>('sp_tournaments', { status: { neq: 'archived' } }, { order: [{ col: 'created_at', asc: false }], limit: 50 })
-  return latest.find(t => !t.is_test && !normalizeRules(t.rules).selfServe) || null
+  return latest.find(t => !t.is_test && !normalizeRules(t.rules).selfServe && normalizeRules(t.rules).submission?.status !== 'pending') || null
 }
 
 export async function loadBundle(store: Store, t: TournamentRow): Promise<Bundle> {

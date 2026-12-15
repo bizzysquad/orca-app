@@ -36,13 +36,15 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-US'
 // sign up sheet; after, its games. Each tournament holds only its teams and
 // its games.
 export function TournamentsTab({ data, act, serverNow }: { data: any; act: Act; serverNow: () => number }) {
-  const all = (data.tournaments || []).filter((x: any) => !x.isTest && !x.rules?.selfServe)
+  const submitted = (data.tournaments || []).filter((x: any) => x.status === 'draft' && x.rules?.submission?.status === 'pending')
+  const all = (data.tournaments || []).filter((x: any) => !x.isTest && !x.rules?.selfServe && !submitted.includes(x))
   const active = all.filter((x: any) => x.status !== 'archived')
   const cleared = all.filter((x: any) => x.status === 'archived')
   const T = data.noEvent ? null : data.tournamentFull
   const showing = T && T.status !== 'archived' && !T.isTest && !T.rules?.selfServe ? T : null
   return (
     <div className="grid gap-4">
+      {submitted.length > 0 && <Submitted list={submitted} act={act} />}
       {active.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Pick a tournament">
           {active.map((x: any) => (
@@ -83,6 +85,42 @@ export function TournamentsTab({ data, act, serverNow }: { data: any; act: Act; 
   )
 }
 
+// Tournaments people submitted from /spades/tournaments, waiting on you.
+function Submitted({ list, act }: { list: any[]; act: Act }) {
+  return (
+    <section className="sp-card p-4 grid gap-3" style={{ borderColor: 'var(--sp-gold)' }}>
+      <h2 className="sp-display text-xl">Submitted <span style={{ color: 'var(--sp-gold)' }}>{list.length}</span></h2>
+      <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>People asked to run these. Approve one to post it with sign ups open and house rules. You run it from here like any other tournament. Decline deletes it.</p>
+      {list.map(x => <SubmittedRow key={x.id} x={x} act={act} />)}
+    </section>
+  )
+}
+
+function SubmittedRow({ x, act }: { x: any; act: Act }) {
+  const { busy, msg, run } = useRun(act)
+  const s = x.rules.submission
+  return (
+    <div className="p-3 rounded-lg grid gap-2" style={{ background: 'rgba(0,0,0,0.22)' }}>
+      <div>
+        <div className="font-black text-lg leading-tight">{x.name}{x.rules.championship ? ' 🏆' : ''}</div>
+        <div className="text-sm" style={{ color: 'var(--sp-muted)' }}>
+          {[when(x.startsAt), x.venue, `to ${x.rules.targetDefault}`, x.rules.championship ? 'Championship' : 'Just for fun'].filter(Boolean).join(' · ')}
+        </div>
+        <div className="text-sm mt-1">From <b>{s.organizer}</b> · {s.contact}{s.submittedAt ? <span style={{ color: 'var(--sp-dim)' }}> · sent {when(s.submittedAt)}</span> : null}</div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button className="sp-btn sp-btn-sm sp-btn-gold" disabled={busy} onClick={async () => {
+          if (!confirm(`Approve ${x.name}? It goes up on the tournaments page with sign ups open.`)) return
+          const r = await run('approveSubmission', { tournamentId: x.id }, 'Approved. Sign ups are open.')
+          if (r.ok) window.location.href = `/spades/admin?t=${r.data.slug}`
+        }}>Approve</button>
+        <button className="sp-btn sp-btn-sm sp-btn-danger" disabled={busy} onClick={() => { if (confirm(`Decline ${x.name}? It is deleted.`)) run('declineSubmission', { tournamentId: x.id }, 'Declined') }}>Decline</button>
+      </div>
+      <Feedback msg={msg} />
+    </div>
+  )
+}
+
 function CreateTournament({ act, open }: { act: Act; open: boolean }) {
   const { busy, msg, run } = useRun(act)
   const [f, setF] = useState({ name: '', startsAt: '', championship: true, target: '250', venue: '' })
@@ -110,7 +148,7 @@ function CreateTournament({ act, open }: { act: Act; open: boolean }) {
             </button>
           ))}
         </div>
-        <p className="text-xs" style={{ color: 'var(--sp-muted)' }}>Sign ups open on the home page as soon as you create it. Scoring: first hand bids itself, then 10 points per book bid, set scores 0, extra books earn nothing, no bid minimum. One scorekeeper per table.</p>
+        <p className="text-xs" style={{ color: 'var(--sp-muted)' }}>Sign ups open on the tournaments page as soon as you create it. Scoring: first hand bids itself, then 10 points per book bid, set scores 0, extra books earn nothing, no bid minimum. One scorekeeper per table.</p>
         <Feedback msg={msg} />
         <button className="sp-btn sp-btn-gold" disabled={busy || !f.name.trim() || !f.target}>Create tournament</button>
       </form>
@@ -166,7 +204,7 @@ function TournamentPanel({ data, act, serverNow }: { data: any; act: Act; server
 
       <section className="sp-card p-4 grid gap-2">
         <h2 className="sp-display text-xl">When it is over</h2>
-        <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>Clear the scoreboard to take this tournament off the home page and the Scores page. {T.rules.championship ? 'The champion and every game record stay on the Winners page.' : ''}</p>
+        <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>Clear the scoreboard to take this tournament off the tournaments page and the scores page. {T.rules.championship ? 'The champion and every game record stay on the Winners page.' : ''}</p>
         <div className="flex flex-wrap gap-2">
           <button className="sp-btn sp-btn-sm sp-btn-gold" disabled={busy || running} onClick={() => { if (confirm(`Clear ${T.name} from the scoreboard?`)) run('updateTournament', { tournamentId: T.id, patch: { status: 'archived' } }, 'Scoreboard cleared') }}>Clear the scoreboard</button>
           {data.viewer.kind === 'owner' && (

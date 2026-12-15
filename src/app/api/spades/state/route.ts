@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       if (view === 'match') return json({ error: 'Match not found', viewer: viewerInfo(actor, null) }, 404)
       if (view === 'admin' && actor.kind !== 'owner') return json({ error: 'Director sign in required', viewer: viewerInfo(actor, null) }, 401)
       const tournaments = actor.kind === 'owner'
-        ? (await s.select<TournamentRow>('sp_tournaments', {}, { order: [{ col: 'created_at', asc: false }], limit: 100 })).map(x => ({ id: x.id, slug: x.slug, name: x.name, status: x.status, eventType: x.event_type || 'tournament', isTest: !!x.is_test, isFeatured: x.is_featured, startsAt: x.starts_at, teamLimit: x.team_limit || x.capacity, registrationOpen: x.registration_open, rosterLocked: x.roster_locked, rules: normalizeRules(x.rules) }))
+        ? (await s.select<TournamentRow>('sp_tournaments', {}, { order: [{ col: 'created_at', asc: false }], limit: 100 })).map(x => ({ id: x.id, slug: x.slug, name: x.name, status: x.status, eventType: x.event_type || 'tournament', isTest: !!x.is_test, isFeatured: x.is_featured, startsAt: x.starts_at, venue: x.venue, teamLimit: x.team_limit || x.capacity, registrationOpen: x.registration_open, rosterLocked: x.roster_locked, rules: normalizeRules(x.rules) }))
         : undefined
       const liveGames = sp.get('games') === '1' ? await publicLiveGames(s) : undefined
       const signup = sp.get('events') === '1' ? await mySignup(s, actor) : undefined
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     const b = await loadBundle(s, t)
     const viewer = viewerInfo(actor, b)
     const tournaments = actor.kind === 'owner'
-      ? (await s.select<TournamentRow>('sp_tournaments', {}, { order: [{ col: 'created_at', asc: false }], limit: 100 })).map(x => ({ id: x.id, slug: x.slug, name: x.name, status: x.status, eventType: x.event_type || 'tournament', isTest: !!x.is_test, isFeatured: x.is_featured, startsAt: x.starts_at, teamLimit: x.team_limit || x.capacity, registrationOpen: x.registration_open, rosterLocked: x.roster_locked, rules: normalizeRules(x.rules) }))
+      ? (await s.select<TournamentRow>('sp_tournaments', {}, { order: [{ col: 'created_at', asc: false }], limit: 100 })).map(x => ({ id: x.id, slug: x.slug, name: x.name, status: x.status, eventType: x.event_type || 'tournament', isTest: !!x.is_test, isFeatured: x.is_featured, startsAt: x.starts_at, venue: x.venue, teamLimit: x.team_limit || x.capacity, registrationOpen: x.registration_open, rosterLocked: x.roster_locked, rules: normalizeRules(x.rules) }))
       : undefined
 
     if (view === 'public') {

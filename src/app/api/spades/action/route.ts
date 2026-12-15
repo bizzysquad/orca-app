@@ -55,6 +55,8 @@ const ACTIONS: Record<string, Handler> = {
   startAll: (s, a, b) => S.startAllReady(s, a, { tournamentId: b.tournamentId, onlyBothReady: !!b.onlyBothReady, matchIds: Array.isArray(b.matchIds) ? b.matchIds : undefined }),
   createTournament: (s, a, b) => S.createTournament(s, a, { name: b.name, slug: b.slug, teamLimit: b.teamLimit, capacity: b.capacity, startsAt: b.startsAt, venue: b.venue, address: b.address, eventType: b.eventType, gamesToWin: b.gamesToWin, targetDefault: b.targetDefault, targetFinal: b.targetFinal, useBracket: b.useBracket, house: !!b.house, championship: !!b.championship, target: b.target }),
   updateTournament: (s, a, b) => S.updateTournament(s, a, { tournamentId: b.tournamentId, patch: b.patch }),
+  approveSubmission: (s, a, b) => S.approveSubmission(s, a, { tournamentId: b.tournamentId }),
+  declineSubmission: (s, a, b) => S.declineSubmission(s, a, { tournamentId: b.tournamentId }),
   rosterLock: (s, a, b) => S.setRosterLock(s, a, { tournamentId: b.tournamentId, locked: !!b.locked, generate: b.generate }),
   addTeam: (s, a, b) => S.registerTeam(s, a, { tournamentId: b.tournamentId, name: b.name, player1: b.player1, player2: b.player2, captainSeat: b.captainSeat, contact: b.contact, solo: !!b.solo }),
   updateTeam: (s, a, b) => S.updateTeam(s, a, { teamId: b.teamId, name: b.name, player1: b.player1, player2: b.player2, captainSeat: b.captainSeat, contact: b.contact }),
@@ -109,6 +111,14 @@ export async function POST(req: NextRequest) {
       const res = json({ ok: true, slug: r.slug, myCode: r.myCode, otherCode: r.otherCode, otherCaptain: r.otherCaptain })
       setSessionCookie(res, sess.sessionToken, sess.expiresAt)
       return res
+    }
+
+    // Anyone can submit a tournament. It stays hidden until the owner approves it.
+    if (name === 'submitTournament') {
+      const key = clientKey(req)
+      await S.rateLimit(s, key, 'submit', 5, 60 * 60 * 1000)
+      await S.recordAttempt(s, key, 'submit')
+      return json(await S.submitTournament(s, { name: body.name, startsAt: body.startsAt, venue: body.venue, target: body.target, championship: body.championship === true, organizer: body.organizer, contact: body.contact }))
     }
 
     const handler = Object.prototype.hasOwnProperty.call(ACTIONS, name) ? ACTIONS[name] : null
