@@ -55,9 +55,29 @@ export const GAMES: GameInfo[] = [
     status: 'external', href: '/spades', modes: ['solo', 'online'], players: '4', cats: ['cards'], tag: 'House game', accent: '#F4C05A',
   },
   {
-    id: 'culture-check', name: 'Culture Check', hook: 'Hip hop, R&B, sports, movies and more. Prove it.',
-    about: 'Timed trivia across music, sports, film, television, Black culture and the decades.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Trivia', accent: '#FF8A3D',
+    id: 'culture-check', name: 'Trivia Takeover', hook: 'Eleven categories. Streaks, lifelines and sudden death.',
+    about: 'Hip hop, R&B, culture, the eras, Black cinema, internet culture and more. Play classic, sudden death or a sixty second blitz.',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Eleven categories', accent: '#FF8A3D',
+  },
+  {
+    id: 'who-am-i', name: 'Who Am I?', hook: 'Clue by clue. Guess early, score big.',
+    about: 'Clues drop one at a time, hardest first. Lock in your guess whenever you know it. The fewer clues you need, the more you score.',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Progressive clues', accent: '#F4C05A',
+  },
+  {
+    id: 'before-or-after', name: 'Before or After', hook: 'Which came first? Trust your timeline.',
+    about: 'Two moments in music, sports, tech and history. Call whether the first one happened before or after the second.',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Timeline', accent: '#3FD0FF',
+  },
+  {
+    id: 'one-doesnt-belong', name: 'One Doesn\'t Belong', hook: 'Four picks. One imposter.',
+    about: 'Four names, places or things. Three have something in common. Find the one that doesn\'t fit.',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Spot the odd one', accent: '#3EE07F',
+  },
+  {
+    id: 'finish-the-phrase', name: 'Finish the Phrase', hook: 'The sayings every household knows.',
+    about: 'Sayings you heard from your grandmother, your coach and the whole family. Finish them before time runs out.',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Sayings', accent: '#FF4FA3',
   },
   {
     id: 'cap-or-facts', name: 'Cap or Facts', hook: 'True or false, against the clock.',

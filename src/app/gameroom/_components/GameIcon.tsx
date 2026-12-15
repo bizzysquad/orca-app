@@ -158,5 +158,36 @@ const ICONS: Record<string, () => JSX.Element> = {
       <path d="M14 20 l10 14 M24 20 l-10 14" strokeWidth="2" opacity="0.6" />
     </g>
   ),
+  'who-am-i': () => (
+    <g>
+      <path d="M14 58 C14 46 22 40 32 40 C42 40 50 46 50 58 Z" fill={DARK} />
+      <circle cx="32" cy="24" r="13" fill={DARK} />
+      <path d="M27.5 20 a4.5 4.5 0 1 1 6.5 4 c-1.3 0.7 -2 1.6 -2 3" stroke={RED} />
+      <circle cx="32" cy="31.5" r="1.8" fill={RED} stroke="none" />
+    </g>
+  ),
+  'before-or-after': () => (
+    <g>
+      <circle cx="32" cy="32" r="22" fill={DARK} />
+      <path d="M32 18 V32 L41 38" />
+      <path d="M6 32 H12 M8 28 L4 32 L8 36" stroke={RED} />
+      <path d="M52 32 H58 M56 28 L60 32 L56 36" stroke={RED} />
+    </g>
+  ),
+  'one-doesnt-belong': () => (
+    <g>
+      <circle cx="18" cy="18" r="9" fill={DARK} />
+      <circle cx="46" cy="18" r="9" fill={DARK} />
+      <circle cx="18" cy="46" r="9" fill={DARK} />
+      <rect x="37" y="37" width="18" height="18" rx="3" fill={RED} stroke={IVORY} transform="rotate(12 46 46)" />
+    </g>
+  ),
+  'finish-the-phrase': () => (
+    <g>
+      <path d="M8 14 H56 V42 H28 L16 52 V42 H8 Z" fill={DARK} />
+      <path d="M16 28 H30" stroke={IVORY} />
+      <path d="M36 32 H48" stroke={RED} strokeDasharray="2 4" />
+    </g>
+  ),
   fallback: () => <circle cx="32" cy="32" r="20" fill={DARK} />,
 }

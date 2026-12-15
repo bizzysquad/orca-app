@@ -22,13 +22,20 @@ test('trivia: every category has plenty of questions with four distinct choices'
   for (const q of TRIVIA) {
     assert.ok(!ids.has(q.id), `duplicate ${q.id}`)
     ids.add(q.id)
-    assert.equal(q.choices.length, 4, q.id)
-    assert.equal(new Set(q.choices.map(c => c.toLowerCase())).size, 4, `${q.id} repeats a choice`)
-    assert.ok(q.a >= 0 && q.a < 4)
-    assert.ok(q.q.trim().endsWith('?'), `${q.id} should be a question`)
+    const n = q.kind === 'pair' ? 2 : 4
+    assert.equal(q.choices.length, n, q.id)
+    assert.equal(new Set(q.choices.map(c => c.toLowerCase())).size, n, `${q.id} repeats a choice`)
+    assert.ok(q.a >= 0 && q.a < n)
+    if (q.cat === 'phrase') assert.ok(q.q.includes('___'), `${q.id} needs a blank`)
+    else assert.ok(q.q.trim().endsWith('?'), `${q.id} should be a question`)
+    assert.ok(['e', 'm', 'h'].includes(q.diff), q.id)
+    if (q.kind === 'clues') assert.ok((q.clues?.length || 0) >= 3, `${q.id} needs clues`)
+    for (const t of [q.why || '', ...(q.clues || [])]) assert.ok(!DASH.test(t), `${q.id} has a dash`)
     assert.ok(!DASH.test(q.q) && !q.choices.some(c => DASH.test(c)), `${q.id} has a dash`)
   }
-  assert.equal(new Set(TRIVIA.map(q => q.q)).size, TRIVIA.length, 'duplicate question text')
+  // Who Am I prompts are all "Who am I?"; the clues make them unique.
+  const asked = TRIVIA.filter(q => q.kind !== 'clues')
+  assert.equal(new Set(asked.map(q => q.q)).size, asked.length, 'duplicate question text')
 })
 
 test('cap or facts: unique statements, both answers well represented, every one explained', () => {
@@ -52,17 +59,17 @@ test('table talk: every deck has cards, only After Dark is mature', () => {
 test('registry: every game is playable, each with a screen (Spades lives at /spades)', () => {
   assert.ok(GAMES.every(g => g.status === 'ready' || g.status === 'external'))
   for (const g of GAMES.filter(x => x.status === 'ready')) assert.ok(g.screen, g.id)
-  assert.equal(GAMES.filter(g => g.status === 'ready').length, 11)
+  assert.equal(GAMES.filter(g => g.status === 'ready').length, 15)
 })
 
 // ─── quiz engine ──────────────────────────────────────────────────────────
 
 test('quiz: trivia items keep the right answer after the choices are shuffled', () => {
-  const items = triviaItems(['hiphop', 'sports'], 10, seeded(4))
+  const items = triviaItems(['hiphop', 'culture'], 10, seeded(4))
   assert.equal(items.length, 10)
   for (const it of items) {
     const src = TRIVIA.find(q => q.id === it.id)!
-    assert.ok(['hiphop', 'sports'].includes(src.cat))
+    assert.ok(['hiphop', 'culture'].includes(src.cat))
     assert.equal(it.choices[it.answer], src.choices[src.a])
     assert.deepEqual([...it.choices].sort(), [...src.choices].sort())
   }
@@ -70,8 +77,8 @@ test('quiz: trivia items keep the right answer after the choices are shuffled', 
 })
 
 test('quiz: asking for more questions than a category has just uses them all', () => {
-  const n = TRIVIA.filter(q => q.cat === 'tv').length
-  assert.equal(triviaItems(['tv'], 999, seeded(1)).length, n)
+  const n = TRIVIA.filter(q => q.cat === 'odd').length
+  assert.equal(triviaItems(['odd'], 999, seeded(1)).length, n)
 })
 
 test('quiz: cap or facts uses Cap then Facts and the right truth value', () => {
@@ -91,7 +98,7 @@ test('quiz: scoring rewards speed and streaks, zero for wrong answers', () => {
 })
 
 test('quiz: a solo run tracks score, streak, correct count and ends after the last item', () => {
-  const items = triviaItems(['general'], 3, seeded(8))
+  const items = triviaItems(['culture'], 3, seeded(8)).map(i => ({ ...i, diff: undefined }))
   let s = createQuiz(items, ['Dee'])
   s = answer(s, items[0].answer, 10000, 20000) // 100 + 25
   assert.equal(s.scores[0], 125)

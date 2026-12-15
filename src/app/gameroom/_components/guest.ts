@@ -51,7 +51,7 @@ export function useSound(): { on: boolean; toggle: () => void; play: (kind: Sfx)
 
 // ─── tiny synth: no audio files to download ───────────────────────────────
 
-export type Sfx = 'tap' | 'drop' | 'win' | 'lose' | 'draw' | 'right' | 'wrong'
+export type Sfx = 'tap' | 'drop' | 'win' | 'lose' | 'draw' | 'right' | 'wrong' | 'tick' | 'go'
 
 let ctx: AudioContext | null = null
 
@@ -63,6 +63,8 @@ const NOTES: Record<Sfx, [number, number][]> = {
   draw: [[440, 0.12], [440, 0.16]],
   right: [[784, 0.08], [1047, 0.14]],
   wrong: [[233, 0.2]],
+  tick: [[880, 0.05]],
+  go: [[988, 0.07], [1319, 0.12]],
 }
 
 function blip(kind: Sfx) {
@@ -129,4 +131,44 @@ export function countPlay(game: string, field: 'plays' | 'finishes') {
       keepalive: true,
     }).catch(() => {})
   } catch {}
+}
+
+// ─── trivia memory (this phone only) ───────────────────────────────────────
+
+const SEEN_KEY = 'gr-seen'
+const SEEN_MAX = 400
+const BEST_KEY = 'gr-best'
+
+/** Question ids this phone has played lately, oldest first. */
+export function readSeen(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch { return [] }
+}
+
+export function markSeen(ids: string[]) {
+  try {
+    const keep = readSeen().filter(id => !ids.includes(id))
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...keep, ...ids].slice(-SEEN_MAX)))
+  } catch {}
+}
+
+/** Best solo score per key (game and mode). */
+export function readBest(key: string): number {
+  try {
+    const v = JSON.parse(localStorage.getItem(BEST_KEY) || '{}')
+    return typeof v?.[key] === 'number' ? v[key] : 0
+  } catch { return 0 }
+}
+
+/** Saves the score if it beats the best. Returns true for a new best. */
+export function saveBest(key: string, score: number): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}
+    if (score <= 0 || (typeof v[key] === 'number' && v[key] >= score)) return false
+    v[key] = score
+    localStorage.setItem(BEST_KEY, JSON.stringify(v))
+    return true
+  } catch { return false }
 }
