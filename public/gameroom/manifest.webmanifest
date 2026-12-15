@@ -5,8 +5,8 @@
   "start_url": "/gameroom",
   "scope": "/gameroom",
   "display": "standalone",
-  "background_color": "#0b0a0f",
-  "theme_color": "#0b0a0f",
+  "background_color": "#0b0706",
+  "theme_color": "#0b0706",
   "orientation": "portrait",
   "icons": [
     { "src": "/gameroom/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }

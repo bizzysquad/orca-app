@@ -6,7 +6,7 @@
 // Customize; their pages keep working and stay reachable from Ctrl/Cmd+K.
 import {
   LayoutGrid, CalendarDays, ListChecks, Shirt, Receipt, PiggyBank,
-  Disc3, PenTool, Clapperboard, Ticket, Spade,
+  Disc3, PenTool, Clapperboard, Ticket, Spade, Gamepad2,
 } from 'lucide-react'
 
 export interface NavLink {
@@ -51,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'crookedrumor', name: 'Crooked Rumor', href: '/crookedrumor/admin', icon: Clapperboard, accent: '#2DD4BF', match: ['/crookedrumor'] },
       { id: 'rsvp', name: 'RSVP', href: '/RSVP/admin', icon: Ticket, accent: '#2DD4BF', match: ['/RSVP'] },
       { id: 'spades', name: 'Spades HQ', href: '/spades/admin', icon: Spade, accent: '#2DD4BF', match: ['/spades'] },
+      { id: 'gameroom', name: 'GameRoom', href: '/gameroom/host', icon: Gamepad2, accent: '#2DD4BF', match: ['/gameroom/host'] },
     ],
   },
   {

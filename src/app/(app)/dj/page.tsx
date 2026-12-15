@@ -1070,16 +1070,6 @@ export default function DJPage() {
   const [siteInstagram, setSiteInstagram] = useState(() => { try { return localStorage.getItem('orca-dj-site-instagram') || '@maskoffdadj' } catch { return '@maskoffdadj' } })
   const [siteTiktok, setSiteTiktok] = useState(() => { try { return localStorage.getItem('orca-dj-site-tiktok') || '@maskoffdadj' } catch { return '@maskoffdadj' } })
   const [sitePhone, setSitePhone] = useState(() => { try { return localStorage.getItem('orca-dj-site-phone') || '' } catch { return '' } })
-  const [siteTestimonials, setSiteTestimonials] = useState(() => {
-    try {
-      const saved = localStorage.getItem('orca-dj-site-testimonials')
-      return saved ? JSON.parse(saved) : [
-        { name: 'Jessica M.', event: 'Wedding Reception', quote: 'DJ Maskoff made our wedding reception absolutely incredible. He read the room perfectly and kept everyone dancing all night.' },
-        { name: 'Marcus T.', event: 'Corporate Event', quote: 'We hired DJ Maskoff for our company holiday party and he was phenomenal. Professional, punctual, and the music selection was spot on.' },
-        { name: 'Aaliyah R.', event: 'Birthday Party', quote: 'Best birthday party ever! DJ Maskoff brought the energy from start to finish. Everyone was asking who the DJ was.' },
-      ]
-    } catch { return [] }
-  })
   const [siteSaved, setSiteSaved] = useState(false)
 
   useEffect(() => {
@@ -1094,7 +1084,6 @@ export default function DJPage() {
   const saveWebsiteSettings = async () => {
     const settings = {
       bio: siteBio, services: siteServices, instagram: siteInstagram, tiktok: siteTiktok, phone: sitePhone,
-      testimonials: siteTestimonials,
       posterSubtitle: sitePosterSubtitle, posterTitle: sitePosterTitle, posterTagline: sitePosterTagline,
     }
     try {
@@ -1103,7 +1092,6 @@ export default function DJPage() {
       setLocalSynced('orca-dj-site-instagram', siteInstagram)
       setLocalSynced('orca-dj-site-tiktok', siteTiktok)
       setLocalSynced('orca-dj-site-phone', sitePhone)
-      setLocalSynced('orca-dj-site-testimonials', JSON.stringify(siteTestimonials))
       setLocalSynced('orca-dj-site-poster-subtitle', sitePosterSubtitle)
       setLocalSynced('orca-dj-site-poster-title', sitePosterTitle)
       setLocalSynced('orca-dj-site-poster-tagline', sitePosterTagline)
@@ -1197,7 +1185,6 @@ export default function DJPage() {
             posterSubtitle: localStorage.getItem('orca-dj-site-poster-subtitle') || 'Upcoming Events',
             posterTitle: localStorage.getItem('orca-dj-site-poster-title') || 'MASK OFF DA DJ',
             posterTagline: localStorage.getItem('orca-dj-site-poster-tagline') || 'UPCOMING BOOKINGS',
-            testimonials: JSON.parse(localStorage.getItem('orca-dj-site-testimonials') || '[]'),
           }
           await fetch('/api/dj/site-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) })
         } catch {}
@@ -1902,21 +1889,6 @@ export default function DJPage() {
 
                 <ReviewsPanel />
 
-                <Panel className="md:col-span-2">
-                  <PanelTitle title="Sample testimonials" sub="Shown on the site when there are no customer reviews" right={<Button size="sm" onClick={() => setSiteTestimonials([...siteTestimonials, { name: '', event: '', quote: '' }])}><Plus size={13} /> Add</Button>} />
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    {siteTestimonials.map((t: any, i: number) => (
-                      <div key={i} className="rounded-xl p-3 space-y-2" style={{ border: `1px solid ${theme.border}` }}>
-                        <div className="grid grid-cols-2 gap-2">
-                          <input value={t.name} onChange={e => { const u = [...siteTestimonials]; u[i] = { ...u[i], name: e.target.value }; setSiteTestimonials(u) }} placeholder="Name" aria-label="Name" {...field} />
-                          <input value={t.event} onChange={e => { const u = [...siteTestimonials]; u[i] = { ...u[i], event: e.target.value }; setSiteTestimonials(u) }} placeholder="Event" aria-label="Event" {...field} />
-                        </div>
-                        <textarea rows={3} value={t.quote} onChange={e => { const u = [...siteTestimonials]; u[i] = { ...u[i], quote: e.target.value }; setSiteTestimonials(u) }} aria-label="Quote" {...area} />
-                        <Button size="sm" variant="ghost" onClick={() => setSiteTestimonials(siteTestimonials.filter((_: any, j: number) => j !== i))}>Remove</Button>
-                      </div>
-                    ))}
-                  </div>
-                </Panel>
               </div>
 
               <div className="sticky bottom-4 flex justify-end">

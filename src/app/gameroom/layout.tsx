@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next'
-import { Bungee, Inter } from 'next/font/google'
+import { Anton, Inter } from 'next/font/google'
 import './gameroom.css'
 
-const display = Bungee({ subsets: ['latin'], weight: '400', variable: '--gr-font-display', display: 'swap' })
+const display = Anton({ subsets: ['latin'], weight: '400', variable: '--gr-font-display', display: 'swap' })
 const body = Inter({ subsets: ['latin'], variable: '--gr-font-body', display: 'swap' })
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: '#0b0a0f',
+  themeColor: '#0b0706',
 }
 
 export default function GameRoomLayout({ children }: { children: React.ReactNode }) {

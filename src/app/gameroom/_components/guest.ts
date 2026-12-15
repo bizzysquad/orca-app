@@ -3,7 +3,7 @@
 // Guest state that lives only on this phone: nickname and the sound switch.
 // No account, no server copy. Clearing the browser forgets it.
 
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
 const NICK_KEY = 'gr-nick'
 const SOUND_KEY = 'gr-sound'
@@ -51,7 +51,7 @@ export function useSound(): { on: boolean; toggle: () => void; play: (kind: Sfx)
 
 // ─── tiny synth: no audio files to download ───────────────────────────────
 
-export type Sfx = 'tap' | 'drop' | 'win' | 'lose' | 'draw'
+export type Sfx = 'tap' | 'drop' | 'win' | 'lose' | 'draw' | 'right' | 'wrong'
 
 let ctx: AudioContext | null = null
 
@@ -61,6 +61,8 @@ const NOTES: Record<Sfx, [number, number][]> = {
   win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.22]],
   lose: [[392, 0.14], [330, 0.14], [262, 0.26]],
   draw: [[440, 0.12], [440, 0.16]],
+  right: [[784, 0.08], [1047, 0.14]],
+  wrong: [[233, 0.2]],
 }
 
 function blip(kind: Sfx) {
@@ -85,13 +87,52 @@ function blip(kind: Sfx) {
   } catch {}
 }
 
+// ─── event the guest joined by QR code ────────────────────────────────────
+
+const EVENT_KEY = 'gr-event'
+/** A joined event is forgotten after this long, so tomorrow's casual play is casual. */
+const EVENT_TTL_MS = 18 * 60 * 60 * 1000
+
+export interface GuestEvent {
+  slug: string
+  name: string
+  venue: string | null
+  games: string[]
+  mature: boolean
+  timers: { trivia: number; capFacts: number }
+  joinedAt: number
+}
+
+function readEvent(): string {
+  const raw = read(EVENT_KEY)
+  if (!raw) return ''
+  try {
+    const e = JSON.parse(raw) as GuestEvent
+    return Date.now() - e.joinedAt < EVENT_TTL_MS ? raw : ''
+  } catch {
+    return ''
+  }
+}
+
+/** The event this phone joined, or null for casual play. */
+export function useGuestEvent(): [GuestEvent | null, (e: Omit<GuestEvent, 'joinedAt'> | null) => void] {
+  const raw = useSyncExternalStore(subscribe, readEvent, () => '')
+  const event = useMemo(() => (raw ? (JSON.parse(raw) as GuestEvent) : null), [raw])
+  const set = useCallback((e: Omit<GuestEvent, 'joinedAt'> | null) => write(EVENT_KEY, e ? JSON.stringify({ ...e, joinedAt: Date.now() }) : ''), [])
+  return [event, set]
+}
+
+export const DEFAULT_TIMERS = { trivia: 20, capFacts: 10 }
+
 /** Anonymous play counter. Best effort, never blocks the game. */
 export function countPlay(game: string, field: 'plays' | 'finishes') {
   try {
+    const raw = readEvent()
+    const event = raw ? (JSON.parse(raw) as GuestEvent).slug : ''
     fetch('/api/gameroom/stats', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ game, field }),
+      body: JSON.stringify({ game, field, event }),
       keepalive: true,
     }).catch(() => {})
   } catch {}

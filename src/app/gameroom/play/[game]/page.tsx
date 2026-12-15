@@ -4,6 +4,9 @@ import { gameById } from '@/lib/gameroom/registry'
 import { Shell } from '../../_components/Shell'
 import { GameArt } from '../../_components/GameArt'
 import { DuelGame } from '../../_components/DuelGame'
+import { QuizGame } from '../../_components/QuizGame'
+import { TalkGame } from '../../_components/TalkGame'
+import { GameGate } from '../../_components/GameGate'
 
 export function generateMetadata({ params }: { params: { game: string } }) {
   const g = gameById(params.game)
@@ -14,7 +17,10 @@ export default function PlayPage({ params }: { params: { game: string } }) {
   const game = gameById(params.game)
   if (!game) notFound()
   if (game.status === 'external' && game.href) redirect(game.href)
-  if (game.status === 'ready' && game.screen === 'duel') return <DuelGame game={game} />
+  if (game.status === 'ready' && game.screen) {
+    const Screen = { duel: DuelGame, quiz: QuizGame, talk: TalkGame }[game.screen]
+    return <GameGate game={game}><Screen game={game} /></GameGate>
+  }
 
   return (
     <Shell back="/gameroom/games">

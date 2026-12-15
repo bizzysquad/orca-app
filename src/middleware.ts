@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { STAFF_SESSION_COOKIE, verifyStaffSession } from '@/lib/rsvp/session'
 import { CR_ADMIN_COOKIE, verifyCrAdmin } from '@/lib/crooked/session'
+import { GR_HOST_COOKIE, verifyHost } from '@/lib/gameroom/hostSession'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -70,6 +71,13 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith('/crookedrumor/admin') && pathname !== '/crookedrumor/admin/login') {
     const ok = await verifyCrAdmin(request.cookies.get(CR_ADMIN_COOKIE)?.value)
     if (!ok) return NextResponse.redirect(new URL('/crookedrumor/admin/login', request.url))
+    return NextResponse.next()
+  }
+
+  // GameRoom host controls have their own password session (lib/gameroom/hostSession.ts).
+  if (pathname.startsWith('/gameroom/host') && pathname !== '/gameroom/host/login') {
+    const ok = await verifyHost(request.cookies.get(GR_HOST_COOKIE)?.value)
+    if (!ok) return NextResponse.redirect(new URL('/gameroom/host/login', request.url))
     return NextResponse.next()
   }
 
