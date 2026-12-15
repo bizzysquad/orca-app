@@ -106,6 +106,29 @@ const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </g>
   ),
+  'pitty-pat': () => (
+    <g>
+      <g transform="rotate(-16 24 36)">
+        <rect x="10" y="14" width="26" height="38" rx="4" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+        <path d="M23 26 c-3 4 -7 6 -7 9.5 c0 2.4 1.8 3.6 3.6 3.6 c1.3 0 2.4 -0.6 3 -1.6 l-1 4.4 h3 l-1 -4.4 c0.6 1 1.7 1.6 3 1.6 c1.8 0 3.6 -1.2 3.6 -3.6 c0 -3.5 -4 -5.5 -7.2 -9.5 z" fill={DARK} stroke="none" />
+      </g>
+      <g transform="rotate(14 40 30)">
+        <rect x="28" y="10" width="26" height="38" rx="4" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+        <path d="M41 39 c-4 -4 -8 -6.6 -8 -10.4 c0 -2.4 1.9 -4.2 4.1 -4.2 c1.6 0 3.1 0.9 3.9 2.3 c0.8 -1.4 2.3 -2.3 3.9 -2.3 c2.2 0 4.1 1.8 4.1 4.2 c0 3.8 -4 6.4 -8 10.4 z" fill={RED} stroke="none" />
+      </g>
+      <path d="M8 10 l4 4 M56 54 l-4 -4" stroke={GOLD} />
+    </g>
+  ),
+  solitaire: () => (
+    <g>
+      <rect x="8" y="8" width="20" height="28" rx="3.5" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+      <rect x="36" y="8" width="20" height="28" rx="3.5" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M46 14 l5 8 l-5 8 l-5 -8 z" fill={RED} stroke="none" />
+      <rect x="22" y="24" width="20" height="28" rx="3.5" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <rect x="22" y="34" width="20" height="26" rx="3.5" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M32 40 c-3 4 -6 5.6 -6 8.6 c0 2 1.5 3 3 3 c1.1 0 2 -0.5 2.5 -1.3 l-0.8 3.7 h2.6 l-0.8 -3.7 c0.5 0.8 1.4 1.3 2.5 1.3 c1.5 0 3 -1 3 -3 c0 -3 -3 -4.6 -6 -8.6 z" fill={DARK} stroke="none" />
+    </g>
+  ),
   'dice-district': () => (
     <g>
       <g transform="rotate(-14 22 40)">

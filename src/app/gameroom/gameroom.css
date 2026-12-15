@@ -610,3 +610,85 @@
 .gr-chip[data-diff='m'] { color: var(--gr-gold); border-color: rgba(244, 192, 90, 0.45); }
 .gr-chip[data-diff='h'] { color: #ff5a6c; border-color: rgba(255, 48, 73, 0.5); }
 @media (prefers-reduced-motion: reduce) { .gr-pop { animation: none; } }
+
+/* ─── playing cards (Pitty Pat, Solitaire) ───
+   A card fills the width it is given and keeps a 5 by 7 shape. It is its own
+   size container, so the corners and pips scale with it (cqw units). */
+.gr-pc {
+  position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 9% / 6.4%;
+  container-type: inline-size; user-select: none; -webkit-user-select: none;
+}
+.gr-pc-face {
+  color: #1b120f; background: linear-gradient(170deg, #fffdf7 0%, #f6eedd 60%, #e9dcc0 100%);
+  border: 1px solid #b9a682; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 3px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.gr-pc-face[data-red] { color: #d0122c; }
+.gr-pc-corner { position: absolute; top: 5cqw; left: 6cqw; display: grid; justify-items: center; line-height: 0.9; }
+.gr-pc-corner b { font-family: var(--gr-font-display), Impact, sans-serif; font-weight: 400; font-size: 30cqw; letter-spacing: -0.02em; }
+.gr-pc-corner svg { width: 22cqw; height: 22cqw; margin-top: 2cqw; }
+.gr-pc-corner-b { top: auto; left: auto; bottom: 5cqw; right: 6cqw; transform: rotate(180deg); }
+.gr-pc-pip { position: absolute; left: 50%; top: 52%; width: 44cqw; height: 44cqw; transform: translate(-50%, -50%); }
+.gr-pc-ace { width: 62cqw; height: 62cqw; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.15)); }
+.gr-pc-court {
+  position: absolute; left: 50%; top: 52%; width: 62cqw; aspect-ratio: 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff8e4, #f1dfb2);
+  box-shadow: 0 0 0 2.5cqw #c8913a, 0 0 0 4cqw #fff3d6, 0 0 0 5cqw #8a5f1d;
+}
+.gr-pc-court .gr-marquee { font-size: 34cqw; line-height: 1; transform: skewX(-7deg); margin-top: 4cqw; }
+.gr-pc-court svg { position: absolute; bottom: 9cqw; width: 14cqw; height: 14cqw; }
+.gr-pc-back {
+  display: grid; place-items: center; overflow: hidden;
+  border: 1px solid rgba(244, 192, 90, 0.55);
+  background:
+    repeating-linear-gradient(45deg, rgba(244, 192, 90, 0.14) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(-45deg, rgba(244, 192, 90, 0.14) 0 1.5px, transparent 1.5px 9px),
+    radial-gradient(circle at 50% 45%, #8f0014, #3a0710 60%, #160606);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+/* The frame sits on a pseudo element so its cqw units measure this card. */
+.gr-pc-back::before { content: ''; position: absolute; inset: 6cqw; border-radius: 6cqw; border: 1.6cqw solid rgba(244, 192, 90, 0.6); box-shadow: 0 0 0 3cqw #1a0b09; pointer-events: none; }
+.gr-pc-mono { font-size: 30cqw; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
+.gr-pc-slot { border: 1.5px dashed rgba(244, 192, 90, 0.35); background: rgba(0, 0, 0, 0.18); display: grid; place-items: center; }
+.gr-pc-slot[data-active] { border-style: solid; border-color: var(--gr-gold); box-shadow: 0 0 16px -4px var(--gr-gold); }
+.gr-pc-slot-label { font-family: var(--gr-font-display), Impact, sans-serif; font-size: 28cqw; color: rgba(244, 192, 90, 0.4); }
+.gr-pc-slot svg { width: 40cqw; height: 40cqw; color: rgba(244, 192, 90, 0.3); }
+.gr-pc[data-live] { box-shadow: 0 0 0 2px rgba(244, 192, 90, 0.85), 0 0 18px -4px var(--gr-gold), 0 3px 8px rgba(0, 0, 0, 0.45); }
+.gr-pc[data-selected] { transform: translateY(-10%); box-shadow: 0 0 0 2.5px var(--gr-red), 0 0 20px -2px var(--gr-red), 0 8px 14px rgba(0, 0, 0, 0.5); }
+.gr-pc[data-hint] { animation: gr-hint 0.6s ease-in-out 3 alternate; }
+@keyframes gr-hint { to { box-shadow: 0 0 0 3px var(--gr-good), 0 0 24px 2px rgba(62, 224, 127, 0.8); transform: translateY(-4%); } }
+.gr-pc-deal { animation: gr-deal 0.34s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes gr-deal { from { opacity: 0; transform: translateY(-40%) rotate(-8deg) scale(0.8); } to { opacity: 1; transform: none; } }
+.gr-pc-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 9% / 6.4%; -webkit-tap-highlight-color: transparent; }
+.gr-pc-btn:disabled { cursor: default; }
+.gr-felt {
+  border-radius: 22px; padding: 14px 10px;
+  background: radial-gradient(100% 80% at 50% 30%, #1c3a2a, #0e1f17 70%, #0a1510);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.6), 0 0 0 1.5px rgba(244, 192, 90, 0.45);
+}
+@keyframes gr-wiggle { 0%, 100% { transform: none; } 25% { transform: translateX(-6%); } 75% { transform: translateX(6%); } }
+.gr-wiggle { animation: gr-wiggle 0.24s ease 2; }
+
+/* Solitaire table: seven columns, cards stacked with offsets in column widths */
+.gr-sol-row, .gr-sol-tab { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.2vw, 8px); }
+.gr-sol-col { position: relative; container-type: inline-size; align-self: start; border-radius: 8px; }
+.gr-sol-col > .gr-sol-at { position: absolute; left: 0; right: 0; }
+.gr-sol-col[data-target] { box-shadow: 0 0 0 2px var(--gr-gold), 0 0 18px -4px var(--gr-gold); }
+.gr-sol-waste { position: relative; container-type: inline-size; grid-column: span 2; }
+.gr-sol-waste > .gr-sol-fan { position: absolute; top: 0; width: 50%; }
+.gr-sol-stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.gr-sol-stat b { display: block; font-family: var(--gr-font-display), Impact, sans-serif; font-size: 24px; font-weight: 400; line-height: 1.1; }
+.gr-sol-stat span { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gr-dim); }
+
+/* Pitty Pat */
+.gr-pp-hand { display: flex; justify-content: center; padding: 14px 4px 4px; }
+.gr-pp-hand > * { width: clamp(58px, 18vw, 88px); flex: none; }
+.gr-pp-hand > * + * { margin-left: clamp(-26px, -5vw, -12px); }
+.gr-pp-seat { display: grid; justify-items: center; gap: 6px; padding: 10px 8px; border-radius: 16px; border: 1px solid var(--gr-line); background: rgba(0, 0, 0, 0.25); }
+.gr-pp-seat[data-turn] { border-color: var(--gr-gold); box-shadow: 0 0 18px -6px var(--gr-gold); }
+.gr-pp-mini { display: flex; }
+.gr-pp-mini > * { width: 22px; flex: none; }
+.gr-pp-mini > * + * { margin-left: -14px; }
+.gr-pp-pile { width: clamp(78px, 24vw, 110px); }
+@media (prefers-reduced-motion: reduce) { .gr-pc-deal, .gr-pc[data-hint], .gr-wiggle { animation: none; } }

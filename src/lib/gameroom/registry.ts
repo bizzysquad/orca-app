@@ -25,7 +25,7 @@ export interface GameInfo {
   about: string
   status: GameStatus
   /** Which play screen runs it (ready games only). */
-  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice'
+  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice' | 'pittypat' | 'solitaire'
   /** Where the card goes for games that live elsewhere (Spades). */
   href?: string
   modes: GameMode[]
@@ -53,6 +53,16 @@ export const GAMES: GameInfo[] = [
     id: 'spades', name: 'Spades', hook: 'The house game. Play the computer, your crew or a tournament.',
     about: 'DJ Maskoff Presents R&B Spades: play against the computer, open a table with friends or join a tournament.',
     status: 'external', href: '/spades', modes: ['solo', 'online'], players: '4', cats: ['cards'], tag: 'House game', accent: '#F4C05A',
+  },
+  {
+    id: 'pitty-pat', name: 'Pitty Pat', hook: 'Pair the top card. Empty your hand first.',
+    about: 'The Southern card table classic. Five cards each: pair the top of the discard pile or draw, then throw a card. First to empty their hand wins. Play the computer or pass the phone.',
+    status: 'ready', screen: 'pittypat', modes: ['solo', 'pass'], players: '2 to 4', cats: ['cards'], tag: 'Pair up', accent: '#FF3049',
+  },
+  {
+    id: 'solitaire', name: 'Solitaire', hook: 'Klondike, built for your thumb.',
+    about: 'Classic Klondike with draw 1 or draw 3. Tap to move, undo anything, ask for a hint and race your best time.',
+    status: 'ready', screen: 'solitaire', modes: ['solo'], players: '1', cats: ['cards'], tag: 'Klondike', accent: '#3EE07F',
   },
   {
     id: 'culture-check', name: 'Trivia Takeover', hook: 'Eleven categories. Streaks, lifelines and sudden death.',
