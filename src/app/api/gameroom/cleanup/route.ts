@@ -8,8 +8,9 @@ export const runtime = 'nodejs'
 // $CRON_SECRET" when CRON_SECRET is set, so require it then. Without it the
 // call only deletes data that has already expired, so it is harmless.
 //
-// Deletes expired rooms, scores and reports, and clears the IP hashes kept
-// for spam control on reviews and suggestions once they are 30 days old.
+// Deletes expired rooms, scores and reports and song request checkouts that
+// were never paid (after a day), and clears the IP hashes kept for spam
+// control on reviews, suggestions and requests once they are 30 days old.
 
 const IP_HASH_DAYS = 30
 
@@ -26,6 +27,8 @@ export async function GET(req: NextRequest) {
     ['reports', () => supabase.from('gr_reports').delete().lt('expires_at', now)],
     ['review ip hashes', () => supabase.from('dj_reviews').update({ ip_hash: null }).lt('created_at', oldHash).not('ip_hash', 'is', null)],
     ['suggestion ip hashes', () => supabase.from('gr_suggestions').update({ ip_hash: null }).lt('created_at', oldHash).not('ip_hash', 'is', null)],
+    ['abandoned checkouts', () => supabase.from('gr_song_requests').delete().eq('status', 'unpaid').lt('created_at', new Date(Date.now() - 86400000).toISOString())],
+    ['request ip hashes', () => supabase.from('gr_song_requests').update({ ip_hash: null }).lt('created_at', oldHash).not('ip_hash', 'is', null)],
   ]
   for (const [name, run] of steps) {
     const { error } = await run()

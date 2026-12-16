@@ -24,6 +24,7 @@ import { Segmented } from '@/components/layout/CustomizePanel'
 import { MonthSwitcher } from '@/components/ui/kit'
 import LogGigSheet, { PAY_METHODS } from './LogGigSheet'
 import ReviewsPanel from './ReviewsPanel'
+import SongRequestsPanel from './SongRequestsPanel'
 import {
   RECURRING_KEY, WEEKDAYS, type GigSeries, reconcileSeries, readSeries, describeSeries, localISO, isEditableOccurrence,
 } from '@/lib/djRecurring'
@@ -1039,7 +1040,8 @@ export default function DJPage() {
   const [gigView, setGigView] = useState<'upcoming' | 'confirmed' | 'completed' | 'all'>('upcoming')
   const [upMonth, setUpMonth] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }))
   const [showLog, setShowLog] = useState(false)
-  const [activeSection, setActiveSection] = useState<'gigs' | 'quotes' | 'crm' | 'email' | 'settings'>('gigs')
+  const [activeSection, setActiveSection] = useState<'gigs' | 'quotes' | 'songs' | 'crm' | 'email' | 'settings'>('gigs')
+  const [songQueue, setSongQueue] = useState(0)
   const [settingsTab, setSettingsTab] = useState<'recurring' | 'website'>('recurring')
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle')
   const [syncDetail, setSyncDetail] = useState<string | null>(null)
@@ -1610,6 +1612,7 @@ export default function DJPage() {
         <Segmented value={activeSection} onChange={v => setActiveSection(v as typeof activeSection)} options={[
           { value: 'gigs', label: 'Gigs' },
           { value: 'quotes', label: `Requests${pendingRequests.length ? ` · ${pendingRequests.length}` : ''}` },
+          { value: 'songs', label: `Songs${songQueue ? ` · ${songQueue}` : ''}` },
           { value: 'crm', label: 'Clients' },
           { value: 'email', label: 'Email' },
           { value: 'settings', label: 'Settings' },
@@ -1778,6 +1781,7 @@ export default function DJPage() {
 
       {activeSection === 'crm' && <CRMPanel gigs={gigs} quotes={requests} onBookAgain={(data) => { setRebookClient(data); setShowAdd(true) }} />}
 
+      {activeSection === 'songs' && <SongRequestsPanel onCount={setSongQueue} />}
       {activeSection === 'email' && <EmailPanel gigs={gigs} />}
 
       {/* ═══ SETTINGS ═══ */}

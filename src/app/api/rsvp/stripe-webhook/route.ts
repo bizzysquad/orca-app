@@ -7,6 +7,7 @@ import { getRsvpAppUrl } from '@/lib/rsvp/url'
 import { loadSite, recordStripePayment } from '@/lib/crooked/db'
 import { notifyPayment } from '@/lib/crooked/notify'
 import { handleEventPayment } from '@/lib/crooked/eventsDb'
+import { markPaid as markGameRoomPaid } from '@/lib/gameroom/payments'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +63,11 @@ export async function POST(req: NextRequest) {
         // Crooked Rumor event registration fees (idempotent on session id).
         if (session.metadata?.source === 'crookedrumor_event') {
           await handleEventPayment(session, req.nextUrl.origin)
+          break
+        }
+        // GameRoom song requests and tips (only moves an unpaid row, so retries are safe).
+        if (session.metadata?.source === 'gameroom') {
+          await markGameRoomPaid(session)
           break
         }
 

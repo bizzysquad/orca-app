@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Globe, Lightbulb, Shuffle, Star } from 'lucide-react'
+import { ArrowRight, Globe, Lightbulb, Music, Shuffle, Star } from 'lucide-react'
 import { BOOKING_URL, CATEGORIES, GAMES, gameById, type GameInfo } from '@/lib/gameroom/registry'
 import { Shell, NicknameSheet } from './_components/Shell'
 import { gameHref } from './_components/GameCard'
@@ -84,7 +84,7 @@ export default function GameRoomHome() {
         <Row key={c.id} title={c.label} href={`/gameroom/${c.slug}`} games={PLAYABLE.filter(g => g.cats.includes(c.id))} />
       ))}
 
-      {/* book + review + suggest */}
+      {/* book + review + request + suggest */}
       <section className="gr-wrap pt-4 pb-8 grid gap-3">
         <div className="grid grid-cols-2 gap-3">
           <a href={BOOKING_URL} className="gr-promo">
@@ -104,6 +104,13 @@ export default function GameRoomHome() {
             <span className="gr-go-dot relative"><ArrowRight size={20} /></span>
           </Link>
         </div>
+        <Link href="/gameroom/request" className="gr-promo" style={{ minHeight: 84 }}>
+          <Music size={34} className="gr-lime flex-none" style={{ filter: 'drop-shadow(0 0 10px rgba(244,192,90,.6))' }} />
+          <span className="gr-promo-title flex-none" style={{ fontSize: 'clamp(18px, 5vw, 28px)' }}>Request a song</span>
+          <span className="hidden sm:block flex-1 min-w-0 pl-4 text-sm" style={{ borderLeft: '1px solid rgba(244,192,90,.3)', color: '#efe6da' }}>Tell the DJ what to play, or tip the DJ.</span>
+          <span className="flex-1 sm:hidden" />
+          <span className="gr-go-dot"><ArrowRight size={20} /></span>
+        </Link>
         <Link href="/gameroom/level-up" className="gr-promo" style={{ minHeight: 84 }}>
           <Lightbulb size={34} className="gr-lime flex-none" style={{ filter: 'drop-shadow(0 0 10px rgba(244,192,90,.6))' }} />
           <span className="gr-promo-title flex-none" style={{ fontSize: 'clamp(18px, 5vw, 28px)' }}>Suggest a game</span>

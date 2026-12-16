@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Brain, Gamepad2, Globe, Headphones, Heart, House, Joystick, Lightbulb, Menu, MessageCircle, PartyPopper, Spade, UserRound, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, Brain, Gamepad2, Globe, Headphones, Heart, House, Joystick, Lightbulb, Menu, MessageCircle, Music, PartyPopper, Spade, UserRound, Volume2, VolumeX, X } from 'lucide-react'
 import { checkNickname, NICK_MAX } from '@/lib/gameroom/filter'
 import { BOOKING_URL, CATEGORIES, MULTIPLAYER, type CategoryId } from '@/lib/gameroom/registry'
 import { useNickname, useSound } from './guest'
 import { IconDefs } from './GameIcon'
 
-export type Tab = 'home' | CategoryId | 'multiplayer' | 'games' | 'review' | 'levelup'
+export type Tab = 'home' | CategoryId | 'multiplayer' | 'games' | 'review' | 'levelup' | 'request'
 
 const CAT_ICON: Record<CategoryId, typeof House> = { cards: Spade, arcade: Joystick, trivia: Brain, party: PartyPopper, date: Heart }
 
@@ -22,6 +22,7 @@ const NAV: { id: Tab; label: string; desk: string; href: string; icon: typeof Ho
 // Everything else lives in the menu.
 const MORE: { id: Tab | 'book'; label: string; href: string; icon: typeof House }[] = [
   { id: 'games', label: 'Every game', href: '/gameroom/games', icon: Gamepad2 },
+  { id: 'request', label: 'Request a song', href: '/gameroom/request', icon: Music },
   { id: 'review', label: 'Leave a review', href: '/gameroom/review', icon: MessageCircle },
   { id: 'levelup', label: 'Suggest a game', href: '/gameroom/level-up', icon: Lightbulb },
   { id: 'book', label: 'Book DJ Maskoff', href: BOOKING_URL, icon: Headphones },
