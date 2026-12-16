@@ -129,6 +129,25 @@ const ICONS: Record<string, () => JSX.Element> = {
       <path d="M32 40 c-3 4 -6 5.6 -6 8.6 c0 2 1.5 3 3 3 c1.1 0 2 -0.5 2.5 -1.3 l-0.8 3.7 h2.6 l-0.8 -3.7 c0.5 0.8 1.4 1.3 2.5 1.3 c1.5 0 3 -1 3 -3 c0 -3 -3 -4.6 -6 -8.6 z" fill={DARK} stroke="none" />
     </g>
   ),
+  'maze-rush': () => (
+    <g>
+      <path d="M8 8 H56 V56 H8 Z M8 22 H24 M40 8 V24 H48 M56 38 H40 V46 M24 56 V40 H16" stroke={RED} />
+      <circle cx="32" cy="32" r="11" fill={DARK} stroke={GOLD} />
+      <circle cx="32" cy="32" r="7.5" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+      <circle cx="32" cy="32" r="4" fill={GOLD} stroke="none" />
+      <circle cx="32" cy="32" r="1.2" fill={DARK} stroke="none" />
+      <path d="M47 14 v-0.5 M48 30 c0 2 -1.6 3 -3 3 M18 31 v-6 l4 -1" stroke={GOLD} strokeWidth="2.4" />
+    </g>
+  ),
+  'block-district': () => (
+    <g>
+      <rect x="8" y="34" width="14" height="22" rx="2" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+      <rect x="25" y="20" width="14" height="36" rx="2" fill={GOLD} stroke="#6b4a12" strokeWidth="1.6" />
+      <rect x="42" y="30" width="14" height="26" rx="2" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      {pips([[12, 40], [18, 40], [12, 47], [18, 47], [29, 26], [35, 26], [29, 33], [35, 33], [29, 40], [35, 40], [46, 36], [52, 36], [46, 43], [52, 43]], 1.5, '#fff3c4')}
+      <path d="M30 6 l-4 7 h5 l-3 6" stroke={GOLD} strokeWidth="2.4" />
+    </g>
+  ),
   'dice-district': () => (
     <g>
       <g transform="rotate(-14 22 40)">

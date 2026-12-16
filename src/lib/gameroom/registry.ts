@@ -25,7 +25,7 @@ export interface GameInfo {
   about: string
   status: GameStatus
   /** Which play screen runs it (ready games only). */
-  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice' | 'pittypat' | 'solitaire'
+  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice' | 'pittypat' | 'solitaire' | 'maze' | 'blocks'
   /** Where the card goes for games that live elsewhere (Spades). */
   href?: string
   modes: GameMode[]
@@ -43,6 +43,16 @@ export const GAMES: GameInfo[] = [
     id: 'four-in-a-row', name: 'Four in a Row', hook: 'Drop pieces. Line up four. Talk your talk.',
     about: 'Take turns dropping pieces into the grid. First to line up four across, down or corner to corner takes it.',
     status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', cats: ['arcade'], tag: 'Strategy', accent: '#FF3049',
+  },
+  {
+    id: 'maze-rush', name: 'Maze Rush', hook: 'Grab the notes. Dodge the Static.',
+    about: 'You are the record. Spin through a brand new maze every level collecting notes while the Static bots hunt you. Hit a Bass Drop pad to stun them and bust them back to the booth.',
+    status: 'ready', screen: 'maze', modes: ['solo'], players: '1', cats: ['arcade'], tag: 'Maze chase', accent: '#F4C05A',
+  },
+  {
+    id: 'block-district', name: 'Block District', hook: 'Stack the buildings. Clear the rows.',
+    about: 'Buildings drop onto the lot. Fill a row to clear it, chain clears for combos and catch the Spark blocks that blast a whole column.',
+    status: 'ready', screen: 'blocks', modes: ['solo'], players: '1', cats: ['arcade'], tag: 'Stack and clear', accent: '#7C6BFF',
   },
   {
     id: 'tic-tac-throwdown', name: 'Tic Tac Throwdown', hook: 'Three in a row. Quick rounds, long rivalries.',

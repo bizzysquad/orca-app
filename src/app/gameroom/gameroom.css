@@ -692,3 +692,49 @@
 .gr-pp-mini > * + * { margin-left: -14px; }
 .gr-pp-pile { width: clamp(78px, 24vw, 110px); }
 @media (prefers-reduced-motion: reduce) { .gr-pc-deal, .gr-pc[data-hint], .gr-wiggle { animation: none; } }
+
+/* ─── arcade (Maze Rush, Block District) ─── */
+.gr-arcade-screen {
+  position: relative; width: 100%; border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1.5px rgba(244, 192, 90, 0.5), 0 18px 40px -18px rgba(0, 0, 0, 0.9), 0 0 40px -20px var(--gr-red);
+}
+.gr-maze-canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
+.gr-arcade-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 5, 4, 0.62); text-align: center; padding: 16px; }
+.gr-dpad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; }
+.gr-pad { min-height: 56px; padding: 0; touch-action: manipulation; }
+.gr-pad:active { transform: scale(0.94); }
+
+.gr-bd-lot {
+  background:
+    linear-gradient(180deg, rgba(11, 7, 6, 0) 55%, rgba(255, 48, 73, 0.12)),
+    radial-gradient(120% 60% at 50% 0%, #1c1430, #0d0a12 70%);
+}
+.gr-bd-grid { display: grid; gap: 2px; padding: 4px; aspect-ratio: 9 / 16; }
+.gr-bd-cell { position: relative; display: grid; place-items: center; border-radius: 3px; background: rgba(255, 255, 255, 0.025); }
+.gr-bd-cell[data-k] {
+  --b: #f4c05a;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='%23ffe9a8' fill-opacity='.9'%3E%3Crect x='4' y='5' width='4' height='3' rx='.5'/%3E%3Crect x='12' y='5' width='4' height='3' rx='.5'/%3E%3Crect x='4' y='11' width='4' height='3' rx='.5'/%3E%3Crect x='12' y='11' width='4' height='3' rx='.5' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--b) 80%, #fff) 0 10%, var(--b) 10% 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.gr-bd-cell[data-k='bar'] { --b: #d61f3a; }
+.gr-bd-cell[data-k='bend'] { --b: #2aa7d6; }
+.gr-bd-cell[data-k='box'] { --b: #c9952f; }
+.gr-bd-cell[data-k='zig'] { --b: #2eb866; }
+.gr-bd-cell[data-k='flag'] { --b: #e2702b; }
+.gr-bd-cell[data-k='cup'] { --b: #8a63e6; }
+.gr-bd-cell[data-k='tower'] { --b: #e0428f; }
+.gr-bd-cell[data-k='cross'] { --b: #8c7d6c; }
+.gr-bd-cell[data-live] { filter: brightness(1.15); }
+.gr-bd-cell[data-spark] { color: #fff6c9; box-shadow: inset 0 0 0 1.5px #fff1b8, 0 0 12px 1px rgba(244, 192, 90, 0.9); }
+.gr-bd-cell[data-spark] svg { filter: drop-shadow(0 0 3px #f4c05a); }
+.gr-bd-cell[data-land] { box-shadow: inset 0 0 0 1px rgba(244, 192, 90, 0.4); background: rgba(244, 192, 90, 0.06); }
+.gr-bd-cell[data-flash] { animation: gr-bd-flash 0.5s ease-out; }
+@keyframes gr-bd-flash { 0% { background: #fff6d6; box-shadow: 0 0 18px 4px rgba(244, 192, 90, 0.9); } 100% { background: rgba(255, 255, 255, 0.025); } }
+.gr-bd-gain {
+  position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none;
+  font-family: var(--gr-font-display), Impact, sans-serif; font-size: 26px; color: var(--gr-gold); text-shadow: 0 2px 0 #000, 0 0 18px rgba(244, 192, 90, 0.7);
+}
+.gr-bd-mini { display: inline-grid; gap: 2px; }
+@media (prefers-reduced-motion: reduce) { .gr-bd-cell[data-flash] { animation: none; } }
