@@ -16,6 +16,15 @@ import { PittyPatGame } from '../../_components/PittyPatGame'
 import { SolitaireGame } from '../../_components/SolitaireGame'
 import { MazeRushGame } from '../../_components/MazeRushGame'
 import { BlockDistrictGame } from '../../_components/BlockDistrictGame'
+import { NeverGame } from '../../_components/NeverGame'
+import { TruthDareGame } from '../../_components/TruthDareGame'
+import { LikelyGame } from '../../_components/LikelyGame'
+import { FlagGame } from '../../_components/FlagGame'
+import { ThisThatGame } from '../../_components/ThisThatGame'
+import { KnowMeGame } from '../../_components/KnowMeGame'
+import { HotTakeGame } from '../../_components/HotTakeGame'
+import { TwoTruthsGame } from '../../_components/TwoTruthsGame'
+import { StoryGame } from '../../_components/StoryGame'
 
 export function generateMetadata({ params }: { params: { game: string } }) {
   const g = gameById(params.game)
@@ -31,6 +40,8 @@ export default function PlayPage({ params }: { params: { game: string } }) {
       duel: DuelGame, quiz: QuizGame, talk: TalkGame, poison: PoisonGame, hotseat: HotSeatGame,
       rush: WordRushGame, memory: MemoryGame, domino: DominoGame, dice: DiceGame,
       pittypat: PittyPatGame, solitaire: SolitaireGame, maze: MazeRushGame, blocks: BlockDistrictGame,
+      never: NeverGame, truthdare: TruthDareGame, likely: LikelyGame, flags: FlagGame, thisthat: ThisThatGame,
+      knowme: KnowMeGame, hottake: HotTakeGame, twotruths: TwoTruthsGame, story: StoryGame,
     }[game.screen]
     return <Screen game={game} />
   }

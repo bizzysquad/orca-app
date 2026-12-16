@@ -26,6 +26,7 @@ export interface GameInfo {
   status: GameStatus
   /** Which play screen runs it (ready games only). */
   screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice' | 'pittypat' | 'solitaire' | 'maze' | 'blocks'
+    | 'never' | 'truthdare' | 'likely' | 'flags' | 'thisthat' | 'knowme' | 'hottake' | 'twotruths' | 'story'
   /** Where the card goes for games that live elsewhere (Spades). */
   href?: string
   modes: GameMode[]
@@ -105,14 +106,64 @@ export const GAMES: GameInfo[] = [
     status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'True or false', accent: '#7C6BFF',
   },
   {
-    id: 'table-talk', name: 'Table Talk', hook: 'Conversation starters for the whole table.',
+    id: 'table-talk', name: 'Conversation Starters', hook: 'Questions that get the whole table talking.',
     about: 'Draw a card, answer the question, pass the phone. Funny, deep and everything in between.',
     status: 'ready', screen: 'talk', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'Conversation', accent: '#F4C05A',
   },
   {
-    id: 'pick-your-poison', name: 'Pick Your Poison', hook: 'Two choices. Pick one. Defend it.',
+    id: 'pick-your-poison', name: 'Would You Rather', hook: 'Two choices. Pick one. Defend it.',
     about: 'Two choices hit the screen. Everybody picks one in secret, then the table sees the split. Defend your pick.',
-    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'This or that', accent: '#3EE07F',
+    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'Pick a side', accent: '#3EE07F',
+  },
+  {
+    id: 'never-have-i-ever', name: 'Never Have I Ever', hook: 'Done it? Lose a life. Last one standing wins.',
+    about: 'Read the card and tap everyone who has done it. They lose a life. Last one standing, or the cleanest record when the deck runs out, takes it.',
+    status: 'ready', screen: 'never', modes: ['pass'], players: '2 to 12', cats: ['party'], tag: 'Confessions', accent: '#FF4FA3',
+  },
+  {
+    id: 'truth-or-dare', name: 'Truth or Dare', hook: 'Spill it or prove it. Dares pay double.',
+    about: 'On your turn pick truth, dare or let the phone decide. Truths are worth a point, dares are worth two, and chickening out is worth nothing.',
+    status: 'ready', screen: 'truthdare', modes: ['pass'], players: '2 to 12', cats: ['party', 'date'], tag: 'Spill or prove', accent: '#FF3049',
+  },
+  {
+    id: 'most-likely-to', name: 'Who\'s Most Likely To', hook: 'Point on three. No take backs.',
+    about: 'Read the card, then everybody points at once or votes in secret. Every card crowns somebody, and the end shows who collected the most titles.',
+    status: 'ready', screen: 'likely', modes: ['pass'], players: '3 to 12', cats: ['party'], tag: 'Point and vote', accent: '#F4C05A',
+  },
+  {
+    id: 'red-flag-green-flag', name: 'Red Flag or Green Flag', hook: 'Deal breaker or keeper? Make the call.',
+    about: 'A behavior hits the screen and everybody calls it red or green. Out loud or in secret. The end crowns the pickiest and the most forgiving.',
+    status: 'ready', screen: 'flags', modes: ['solo', 'pass'], players: '1 to 12', cats: ['party', 'date'], tag: 'Make the call', accent: '#3EE07F',
+  },
+  {
+    id: 'how-well-do-you-know-me', name: 'How Well Do You Know Me', hook: 'One answers. Everybody guesses.',
+    about: 'The star answers questions about themself in secret, then everybody guesses how they answered. Take turns in the spotlight and see who really knows the crew.',
+    status: 'ready', screen: 'knowme', modes: ['pass'], players: '2 to 8', cats: ['party', 'date'], tag: 'Guess their answer', accent: '#7C6BFF',
+  },
+  {
+    id: 'this-or-that', name: 'This or That', hook: 'Quick picks on a shot clock. Go with your gut.',
+    about: 'Two words, a few seconds, no overthinking. Everyone takes the same speed round, then the phone shows who thinks alike.',
+    status: 'ready', screen: 'thisthat', modes: ['solo', 'pass'], players: '1 to 8', cats: ['party', 'date'], tag: 'Speed round', accent: '#3FD0FF',
+  },
+  {
+    id: 'couples-compatibility', name: 'Couples Compatibility', hook: 'Same answers? See how in sync you are.',
+    about: 'Each of you answers for yourself and guesses the other, in secret. Then see your match score, how well you read each other, and what to talk about.',
+    status: 'ready', screen: 'knowme', modes: ['pass'], players: '2', cats: ['date'], tag: 'Match score', accent: '#FF3049',
+  },
+  {
+    id: 'unpopular-opinions', name: 'Unpopular Opinions', hook: 'Take a side. Win the room.',
+    about: 'You get a hot take and say where you stand, then make your case before the clock runs out. Every person you win over is a point.',
+    status: 'ready', screen: 'hottake', modes: ['pass'], players: '2 to 12', cats: ['party'], tag: 'Hot takes', accent: '#FF8A3D',
+  },
+  {
+    id: 'two-truths-and-a-lie', name: 'Two Truths and a Lie', hook: 'Two are real. One is cap. Spot it.',
+    about: 'Type two truths and a lie in private. The phone shuffles them, the table points at the lie, then the reveal. Catch it for a point, fool them for a point.',
+    status: 'ready', screen: 'twotruths', modes: ['pass'], players: '2 to 10', cats: ['party', 'date'], tag: 'Spot the lie', accent: '#F4C05A',
+  },
+  {
+    id: 'finish-the-story', name: 'Finish the Story', hook: 'One line each. Nobody knows where it ends.',
+    about: 'The phone deals an opening line and everyone adds the next one. In blind mode you only see the line before yours. Then read the whole thing out loud.',
+    status: 'ready', screen: 'story', modes: ['solo', 'pass'], players: '1 to 10', cats: ['party', 'date'], tag: 'Write together', accent: '#7C6BFF',
   },
   {
     id: 'hot-seat', name: 'The Hot Seat', hook: 'Answer fast. No dodging.',

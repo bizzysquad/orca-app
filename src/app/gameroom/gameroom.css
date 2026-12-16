@@ -738,3 +738,86 @@
 }
 .gr-bd-mini { display: inline-grid; gap: 2px; }
 @media (prefers-reduced-motion: reduce) { .gr-bd-cell[data-flash] { animation: none; } }
+
+/* ─── Phase 5: social and date night games ─────────────────────────────── */
+.gr-root .gr-pop { animation: gr-rise 0.25s ease-out; }
+
+/* Player chips: tap to mark who did it, who got the vote, who caught the lie. */
+.gr-root .gr-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.gr-root .gr-pick {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 10px 14px;
+  border-radius: 14px; border: 1px solid var(--gr-line-hi); background: var(--gr-raise); color: var(--gr-text);
+  font-weight: 800; text-align: left; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.gr-root .gr-pick:active { transform: scale(0.97); }
+.gr-root .gr-pick[aria-pressed='true'] { background: rgba(255, 48, 73, 0.18); border-color: var(--gr-red); box-shadow: 0 0 18px -8px var(--gr-red); }
+.gr-root .gr-pick:disabled { opacity: 0.4; }
+.gr-root .gr-lives { display: inline-flex; gap: 3px; flex: none; font-size: 12px; color: var(--gr-dim); }
+.gr-root .gr-lives i { width: 8px; height: 8px; border-radius: 50%; background: var(--gr-gold); box-shadow: 0 0 6px rgba(244, 192, 90, 0.6); }
+.gr-root .gr-lives i[data-lose] { background: var(--gr-red); animation: gr-blink 0.8s ease-in-out infinite; }
+@keyframes gr-blink { 50% { opacity: 0.25; } }
+
+/* Truth or Dare picker */
+.gr-root .gr-td {
+  display: grid; place-items: center; place-content: center; gap: 4px; min-height: 150px; border-radius: 22px; border: 1px solid var(--gr-line-hi);
+  background: var(--gr-surface); transition: transform 0.12s;
+}
+.gr-root .gr-td:active { transform: scale(0.97); }
+.gr-root .gr-td .gr-marquee { font-size: 38px; }
+.gr-root .gr-td small { color: var(--gr-muted); font-weight: 700; }
+.gr-root .gr-td-truth { box-shadow: 0 0 30px -12px var(--gr-gold); }
+.gr-root .gr-td-truth .gr-marquee { color: var(--gr-gold); }
+.gr-root .gr-td-dare { box-shadow: 0 0 30px -12px var(--gr-red); background: linear-gradient(180deg, #2a1114, var(--gr-surface)); }
+.gr-root .gr-td-dare .gr-marquee { color: var(--gr-red); }
+
+/* Red Flag or Green Flag */
+.gr-root .gr-flag-big {
+  display: grid; place-items: center; place-content: center; gap: 8px; min-height: 130px; border-radius: 20px; font-weight: 900; font-size: 18px;
+  border: 1px solid; transition: transform 0.12s;
+}
+.gr-root .gr-flag-big:active { transform: scale(0.97); }
+.gr-root .gr-flag-big[data-side='red'], .gr-root .gr-flag-tally[data-side='red'] { color: var(--gr-red); border-color: rgba(255, 48, 73, 0.5); background: rgba(255, 48, 73, 0.1); }
+.gr-root .gr-flag-big[data-side='green'], .gr-root .gr-flag-tally[data-side='green'] { color: var(--gr-good); border-color: rgba(62, 224, 127, 0.45); background: rgba(62, 224, 127, 0.08); }
+.gr-root .gr-flag-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 800; font-size: 14px; border: 1px solid var(--gr-line); background: var(--gr-raise); color: var(--gr-muted); }
+.gr-root .gr-flag-btn[data-side='red'][aria-pressed='true'] { background: var(--gr-red); border-color: var(--gr-red); color: #fff; }
+.gr-root .gr-flag-btn[data-side='green'][aria-pressed='true'] { background: var(--gr-good); border-color: var(--gr-good); color: #062612; }
+.gr-root .gr-flag-tally { display: grid; justify-items: center; gap: 4px; padding: 16px 12px; border-radius: 18px; border: 1px solid; text-align: center; }
+.gr-root .gr-flag-tally b { font-size: 40px; line-height: 1; }
+.gr-root .gr-flag-tally span { color: var(--gr-text); font-size: 13px; }
+
+/* This or That */
+.gr-root .gr-tt {
+  min-height: 120px; border-radius: 20px; padding: 18px; font-weight: 900; font-size: clamp(24px, 7.4vw, 34px); line-height: 1.15;
+  border: 1px solid var(--gr-line-hi); background: var(--gr-surface); color: var(--gr-text); transition: transform 0.1s;
+}
+.gr-root .gr-tt:active { transform: scale(0.97); }
+.gr-root .gr-tt[data-side='a'] { box-shadow: 0 0 30px -14px var(--gr-gold); }
+.gr-root .gr-tt[data-side='b'] { box-shadow: 0 0 30px -14px var(--gr-red); }
+
+/* Couples Compatibility match ring */
+.gr-root .gr-ring {
+  width: 168px; height: 168px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--gr-ink) 78%, transparent 80% 100%), conic-gradient(var(--gr-red) var(--pct), rgba(244, 192, 90, 0.16) 0);
+  box-shadow: 0 0 40px -12px var(--gr-red);
+}
+.gr-root .gr-ring .gr-marquee { font-size: 46px; line-height: 1; color: var(--gr-text); }
+.gr-root .gr-ring small { color: var(--gr-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+
+/* Two Truths and a Lie */
+.gr-root .gr-tt-line {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px;
+  border: 1px solid var(--gr-line-hi); background: var(--gr-surface); font-size: 19px; line-height: 1.3;
+}
+.gr-root .gr-tt-line > .gr-marquee { font-size: 28px; color: var(--gr-gold); }
+.gr-root .gr-tt-line small { font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+.gr-root .gr-tt-line[data-state='lie'] { border-color: var(--gr-red); background: rgba(255, 48, 73, 0.14); box-shadow: 0 0 26px -10px var(--gr-red); }
+.gr-root .gr-tt-line[data-state='lie'] small, .gr-root .gr-tt-line[data-state='lie'] > .gr-marquee { color: var(--gr-red); }
+.gr-root .gr-tt-line[data-state='truth'] { opacity: 0.7; }
+.gr-root .gr-tt-line[data-state='truth'] small { color: var(--gr-good); }
+
+/* Finish the Story */
+.gr-root .gr-story-by { font-size: 12px; font-weight: 800; color: var(--gr-gold); opacity: 0.8; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-root .gr-pop, .gr-root .gr-lives i[data-lose] { animation: none; }
+}

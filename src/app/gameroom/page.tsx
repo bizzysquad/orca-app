@@ -15,7 +15,7 @@ const PLAYABLE = GAMES.filter(g => g.status !== 'soon')
 // Shown as Popular until enough real plays come in.
 const HOUSE_PICKS = ['spades', 'domino-lounge', 'culture-check', 'pick-your-poison', 'dice-district', 'hot-seat']
 // One featured game a day, in this rotation.
-const FEATURED = ['maze-rush', 'pitty-pat', 'block-district', 'domino-lounge', 'who-am-i', 'solitaire', 'pick-your-poison', 'spades', 'culture-check', 'one-doesnt-belong', 'dice-district', 'hot-seat', 'word-rush', 'table-talk', 'memory-mix', 'four-in-a-row']
+const FEATURED = ['truth-or-dare', 'maze-rush', 'couples-compatibility', 'pitty-pat', 'most-likely-to', 'block-district', 'never-have-i-ever', 'finish-the-story', 'two-truths-and-a-lie', 'domino-lounge', 'who-am-i', 'solitaire', 'pick-your-poison', 'spades', 'culture-check', 'one-doesnt-belong', 'dice-district', 'hot-seat', 'word-rush', 'table-talk', 'memory-mix', 'four-in-a-row']
 
 export default function GameRoomHome() {
   const router = useRouter()

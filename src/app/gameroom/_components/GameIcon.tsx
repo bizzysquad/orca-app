@@ -160,6 +160,92 @@ const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </g>
   ),
+  'never-have-i-ever': () => (
+    <g>
+      <path d="M20 54 c-6 -4 -9 -10 -9 -18 v-8 c0 -2 3 -2 3 0 v8 M14 30 V14 c0 -2.6 4 -2.6 4 0 v14 M18 28 V10 c0 -2.6 4 -2.6 4 0 v18 M22 28 V12 c0 -2.6 4 -2.6 4 0 v18 M26 30 V18 c0 -2.6 4 -2.6 4 0 v18 c0 10 -4 16 -10 18" fill={DARK} />
+      <path d="M40 18 h14 M40 28 h14 M40 38 h10" stroke={IVORY} strokeWidth="3" />
+      <path d="M42 50 c-2 -2 -4 -3.2 -4 -5 c0 -1.2 1 -2 2 -2 c0.8 0 1.6 0.4 2 1.2 c0.4 -0.8 1.2 -1.2 2 -1.2 c1 0 2 0.8 2 2 c0 1.8 -2 3 -4 5 z" fill={RED} stroke="none" />
+      <path d="M52 50 c-2 -2 -4 -3.2 -4 -5 c0 -1.2 1 -2 2 -2 c0.8 0 1.6 0.4 2 1.2 c0.4 -0.8 1.2 -1.2 2 -1.2 c1 0 2 0.8 2 2 c0 1.8 -2 3 -4 5 z" fill="none" stroke={RED} strokeWidth="1.6" />
+    </g>
+  ),
+  'truth-or-dare': () => (
+    <g>
+      <g transform="rotate(-12 22 34)">
+        <rect x="8" y="16" width="26" height="36" rx="5" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+        <path d="M14 26 h14 M21 26 v18" stroke={DARK} strokeWidth="3.4" />
+      </g>
+      <g transform="rotate(12 42 30)">
+        <rect x="30" y="12" width="26" height="36" rx="5" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+        <path d="M37 21 v18 h4 c6 0 9 -4 9 -9 s-3 -9 -9 -9 z" stroke="#fff3c4" strokeWidth="3" />
+      </g>
+    </g>
+  ),
+  'most-likely-to': () => (
+    <g>
+      <path d="M20 22 l4 -10 l8 7 l8 -7 l4 10 z" fill={GOLD} stroke="#6b4a12" strokeWidth="1.6" />
+      <circle cx="32" cy="34" r="8" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M16 58 c0 -10 7 -15 16 -15 s16 5 16 15" fill={DARK} />
+      <path d="M6 40 h8 M58 40 h-8 M10 30 l6 4 M54 30 l-6 4" stroke={RED} strokeWidth="2.6" />
+    </g>
+  ),
+  'red-flag-green-flag': () => (
+    <g>
+      <path d="M14 56 V8" />
+      <path d="M14 10 c8 -4 14 4 24 0 v16 c-10 4 -16 -4 -24 0 z" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+      <path d="M38 56 V26" />
+      <path d="M38 28 c6 -3 10 3 18 0 v13 c-8 3 -12 -3 -18 0 z" fill="url(#gr-g-green)" stroke="#0b5a2a" strokeWidth="1.6" />
+    </g>
+  ),
+  'how-well-do-you-know-me': () => (
+    <g>
+      <circle cx="26" cy="24" r="12" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M6 58 c0 -12 9 -19 20 -19 s20 7 20 19" fill={DARK} />
+      <circle cx="47" cy="17" r="11" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+      <path d="M43.5 14 c0 -2.4 1.6 -3.8 3.6 -3.8 s3.6 1.4 3.6 3.4 c0 2.6 -3.4 3 -3.4 5.4" stroke="#fff3c4" strokeWidth="2.4" />
+      <circle cx="47.2" cy="23" r="1.5" fill="#fff3c4" stroke="none" />
+    </g>
+  ),
+  'this-or-that': () => (
+    <g>
+      <circle cx="18" cy="32" r="12" fill={DARK} />
+      <circle cx="46" cy="32" r="12" fill={RED} stroke="#5a0010" />
+      <path d="M33 14 l-5 15 h8 l-5 15" stroke={GOLD} strokeWidth="3.4" />
+      <path d="M14 32 h8 M42 28 l4 4 l-4 4" stroke={IVORY} strokeWidth="2.6" />
+    </g>
+  ),
+  'couples-compatibility': () => (
+    <g>
+      <path d="M24 50 c-8 -7 -16 -12 -16 -21 c0 -5 4 -9 9 -9 c3 0 5.6 1.6 7 4 c1.4 -2.4 4 -4 7 -4 c5 0 9 4 9 9 c0 9 -8 14 -16 21 z" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+      <path d="M40 54 c-8 -7 -16 -12 -16 -21 c0 -5 4 -9 9 -9 c3 0 5.6 1.6 7 4 c1.4 -2.4 4 -4 7 -4 c5 0 9 4 9 9 c0 9 -8 14 -16 21 z" fill="none" stroke={GOLD} />
+      <path d="M50 10 v6 M47 13 h6 M12 52 v4 M10 54 h4" stroke={GOLD} strokeWidth="2.2" />
+    </g>
+  ),
+  'unpopular-opinions': () => (
+    <g>
+      <rect x="22" y="8" width="16" height="28" rx="8" fill={DARK} />
+      <path d="M26 16 h8 M26 22 h8 M26 28 h8" stroke="rgba(244,192,90,0.55)" strokeWidth="1.6" />
+      <path d="M16 30 c0 9 6 14 14 14 s14 -5 14 -14 M30 44 v10 M22 56 h16" />
+      <path d="M50 22 c4 -4 2 -10 -1 -12 c0 3 -2 5 -4 6 c-3 2 -4 5 -2 8 c1 1.6 4 1.6 7 -2 z" fill={RED} stroke="#5a0010" strokeWidth="1.4" />
+    </g>
+  ),
+  'two-truths-and-a-lie': () => (
+    <g>
+      <rect x="8" y="10" width="48" height="12" rx="4" fill={DARK} />
+      <rect x="8" y="26" width="48" height="12" rx="4" fill={DARK} />
+      <rect x="8" y="42" width="48" height="12" rx="4" fill={RED} stroke="#5a0010" />
+      <path d="M13 16 l3 3 l5 -6 M13 32 l3 3 l5 -6" stroke="url(#gr-g-green)" strokeWidth="2.8" />
+      <path d="M14 45 l6 6 M20 45 l-6 6" stroke="#fff3c4" strokeWidth="2.6" />
+      <path d="M27 16 h22 M27 32 h18 M27 48 h22" stroke="rgba(255,243,196,0.55)" strokeWidth="2" />
+    </g>
+  ),
+  'finish-the-story': () => (
+    <g>
+      <path d="M32 18 c-6 -5 -14 -6 -24 -4 v36 c10 -2 18 -1 24 4 c6 -5 14 -6 24 -4 V14 c-10 -2 -18 -1 -24 4 z" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M32 18 v36" stroke="#7a6a52" strokeWidth="1.6" />
+      <path d="M13 24 h13 M13 30 h13 M13 36 h9 M38 24 h13 M38 30 h8" stroke="rgba(27,18,15,0.45)" strokeWidth="1.8" />
+      <path d="M58 30 l-14 18 l-4 2 l1 -4 l14 -18 z" fill={RED} stroke="#5a0010" strokeWidth="1.4" />
+    </g>
+  ),
   'quick-play': () => (
     <g>
       <circle cx="30" cy="36" r="19" fill={DARK} />
