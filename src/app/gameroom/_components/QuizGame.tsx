@@ -17,6 +17,7 @@ import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
 import { Shell } from './Shell'
 import { PlayerList, cleanPlayers } from './Players'
 import { countPlay, DEFAULT_TIMERS, markSeen, readBest, readSeen, saveBest, useNickname, useSound } from './guest'
+import { OnlineLink } from './Common'
 
 type Seats = 'solo' | 'pass'
 type Phase = 'setup' | 'handoff' | 'countdown' | 'question' | 'done'
@@ -248,6 +249,7 @@ export function QuizGame({ game }: { game: GameInfo }) {
             <p className="gr-eyebrow">{game.players} players</p>
             <h1 className="gr-marquee mt-2" style={{ fontSize: 'clamp(34px, 10vw, 52px)' }}>{game.name}</h1>
             <p className="gr-muted mt-3">{game.about}</p>
+            <OnlineLink game={game} />
             {best > 0 && <p className="gr-hint mt-2 flex items-center gap-1.5"><Trophy size={14} />Your best {MODES.find(m => m.id === mode)!.label.toLowerCase()} score: <b className="gr-lime gr-num">{best}</b></p>}
           </div>
 

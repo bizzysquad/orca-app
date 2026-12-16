@@ -15,6 +15,7 @@ import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
 import { Shell } from './Shell'
 import { FourBoard, TicBoard } from './Boards'
 import { countPlay, useNickname, useSound } from './guest'
+import { OnlineLink } from './Common'
 
 type Mode = 'cpu' | 'pass'
 
@@ -104,6 +105,7 @@ export function DuelGame({ game }: { game: GameInfo }) {
             <p className="gr-eyebrow">{game.players} players</p>
             <h1 className="gr-marquee mt-2" style={{ fontSize: 'clamp(34px, 10vw, 52px)' }}>{game.name}</h1>
             <p className="gr-muted mt-3">{game.about}</p>
+            <OnlineLink game={game} />
           </div>
 
           <div className="gr-field">

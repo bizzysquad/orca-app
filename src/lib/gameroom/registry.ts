@@ -43,7 +43,7 @@ export const GAMES: GameInfo[] = [
   {
     id: 'four-in-a-row', name: 'Four in a Row', hook: 'Drop pieces. Line up four. Talk your talk.',
     about: 'Take turns dropping pieces into the grid. First to line up four across, down or corner to corner takes it.',
-    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', cats: ['arcade'], tag: 'Strategy', accent: '#FF3049',
+    status: 'ready', screen: 'duel', modes: ['solo', 'pass', 'online'], players: '1 to 2', cats: ['arcade'], tag: 'Strategy', accent: '#FF3049',
   },
   {
     id: 'maze-rush', name: 'Maze Rush', hook: 'Grab the notes. Dodge the Static.',
@@ -58,7 +58,7 @@ export const GAMES: GameInfo[] = [
   {
     id: 'tic-tac-throwdown', name: 'Tic Tac Throwdown', hook: 'Three in a row. Quick rounds, long rivalries.',
     about: 'Claim squares one at a time. Three in a row across, down or corner to corner wins the round.',
-    status: 'ready', screen: 'duel', modes: ['solo', 'pass'], players: '1 to 2', cats: ['arcade'], tag: 'Quick rounds', accent: '#3FD0FF',
+    status: 'ready', screen: 'duel', modes: ['solo', 'pass', 'online'], players: '1 to 2', cats: ['arcade'], tag: 'Quick rounds', accent: '#3FD0FF',
   },
   {
     id: 'spades', name: 'Spades', hook: 'The house game. Play the computer, your crew or a tournament.',
@@ -68,7 +68,7 @@ export const GAMES: GameInfo[] = [
   {
     id: 'pitty-pat', name: 'Pitty Pat', hook: 'Pair the top card. Empty your hand first.',
     about: 'The Southern card table classic. Five cards each: pair the top of the discard pile or draw, then throw a card. First to empty their hand wins. Play the computer or pass the phone.',
-    status: 'ready', screen: 'pittypat', modes: ['solo', 'pass'], players: '2 to 4', cats: ['cards'], tag: 'Pair up', accent: '#FF3049',
+    status: 'ready', screen: 'pittypat', modes: ['solo', 'pass', 'online'], players: '2 to 4', cats: ['cards'], tag: 'Pair up', accent: '#FF3049',
   },
   {
     id: 'solitaire', name: 'Solitaire', hook: 'Klondike, built for your thumb.',
@@ -78,32 +78,32 @@ export const GAMES: GameInfo[] = [
   {
     id: 'culture-check', name: 'Trivia Takeover', hook: 'Eleven categories. Streaks, lifelines and sudden death.',
     about: 'Hip hop, R&B, culture, the eras, Black cinema, internet culture and more. Play classic, sudden death or a sixty second blitz.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Eleven categories', accent: '#FF8A3D',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia'], tag: 'Eleven categories', accent: '#FF8A3D',
   },
   {
     id: 'who-am-i', name: 'Who Am I?', hook: 'Clue by clue. Guess early, score big.',
     about: 'Clues drop one at a time, hardest first. Lock in your guess whenever you know it. The fewer clues you need, the more you score.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Progressive clues', accent: '#F4C05A',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia'], tag: 'Progressive clues', accent: '#F4C05A',
   },
   {
     id: 'before-or-after', name: 'Before or After', hook: 'Which came first? Trust your timeline.',
     about: 'Two moments in music, sports, tech and history. Call whether the first one happened before or after the second.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia'], tag: 'Timeline', accent: '#3FD0FF',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia'], tag: 'Timeline', accent: '#3FD0FF',
   },
   {
     id: 'one-doesnt-belong', name: 'One Doesn\'t Belong', hook: 'Four picks. One imposter.',
     about: 'Four names, places or things. Three have something in common. Find the one that doesn\'t fit.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Spot the odd one', accent: '#3EE07F',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Spot the odd one', accent: '#3EE07F',
   },
   {
     id: 'finish-the-phrase', name: 'Finish the Phrase', hook: 'The sayings every household knows.',
     about: 'Sayings you heard from your grandmother, your coach and the whole family. Finish them before time runs out.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Sayings', accent: '#FF4FA3',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'Sayings', accent: '#FF4FA3',
   },
   {
     id: 'cap-or-facts', name: 'Cap or Facts', hook: 'True or false, against the clock.',
     about: 'A statement hits the screen. Call it Cap or Facts before time runs out.',
-    status: 'ready', screen: 'quiz', modes: ['solo', 'pass'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'True or false', accent: '#7C6BFF',
+    status: 'ready', screen: 'quiz', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['trivia', 'party'], tag: 'True or false', accent: '#7C6BFF',
   },
   {
     id: 'table-talk', name: 'Conversation Starters', hook: 'Questions that get the whole table talking.',
@@ -113,7 +113,7 @@ export const GAMES: GameInfo[] = [
   {
     id: 'pick-your-poison', name: 'Would You Rather', hook: 'Two choices. Pick one. Defend it.',
     about: 'Two choices hit the screen. Everybody picks one in secret, then the table sees the split. Defend your pick.',
-    status: 'ready', screen: 'poison', modes: ['pass'], players: '2 or more', cats: ['party', 'date'], tag: 'Pick a side', accent: '#3EE07F',
+    status: 'ready', screen: 'poison', modes: ['pass', 'online'], players: '2 or more', cats: ['party', 'date'], tag: 'Pick a side', accent: '#3EE07F',
   },
   {
     id: 'never-have-i-ever', name: 'Never Have I Ever', hook: 'Done it? Lose a life. Last one standing wins.',
@@ -128,12 +128,12 @@ export const GAMES: GameInfo[] = [
   {
     id: 'most-likely-to', name: 'Who\'s Most Likely To', hook: 'Point on three. No take backs.',
     about: 'Read the card, then everybody points at once or votes in secret. Every card crowns somebody, and the end shows who collected the most titles.',
-    status: 'ready', screen: 'likely', modes: ['pass'], players: '3 to 12', cats: ['party'], tag: 'Point and vote', accent: '#F4C05A',
+    status: 'ready', screen: 'likely', modes: ['pass', 'online'], players: '3 to 12', cats: ['party'], tag: 'Point and vote', accent: '#F4C05A',
   },
   {
     id: 'red-flag-green-flag', name: 'Red Flag or Green Flag', hook: 'Deal breaker or keeper? Make the call.',
     about: 'A behavior hits the screen and everybody calls it red or green. Out loud or in secret. The end crowns the pickiest and the most forgiving.',
-    status: 'ready', screen: 'flags', modes: ['solo', 'pass'], players: '1 to 12', cats: ['party', 'date'], tag: 'Make the call', accent: '#3EE07F',
+    status: 'ready', screen: 'flags', modes: ['solo', 'pass', 'online'], players: '1 to 12', cats: ['party', 'date'], tag: 'Make the call', accent: '#3EE07F',
   },
   {
     id: 'how-well-do-you-know-me', name: 'How Well Do You Know Me', hook: 'One answers. Everybody guesses.',
@@ -143,7 +143,7 @@ export const GAMES: GameInfo[] = [
   {
     id: 'this-or-that', name: 'This or That', hook: 'Quick picks on a shot clock. Go with your gut.',
     about: 'Two words, a few seconds, no overthinking. Everyone takes the same speed round, then the phone shows who thinks alike.',
-    status: 'ready', screen: 'thisthat', modes: ['solo', 'pass'], players: '1 to 8', cats: ['party', 'date'], tag: 'Speed round', accent: '#3FD0FF',
+    status: 'ready', screen: 'thisthat', modes: ['solo', 'pass', 'online'], players: '1 to 8', cats: ['party', 'date'], tag: 'Speed round', accent: '#3FD0FF',
   },
   {
     id: 'couples-compatibility', name: 'Couples Compatibility', hook: 'Same answers? See how in sync you are.',

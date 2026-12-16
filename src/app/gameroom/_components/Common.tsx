@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Wifi } from 'lucide-react'
 import { BOOKING_URL, type GameInfo } from '@/lib/gameroom/registry'
 import { useNickname } from './guest'
 
@@ -16,7 +16,19 @@ export function GameIntro({ game, extra }: { game: GameInfo; extra?: React.React
       <h1 className="gr-marquee mt-2" style={{ fontSize: 'clamp(34px, 10vw, 52px)' }}>{game.name}</h1>
       <p className="gr-muted mt-3">{game.about}</p>
       {extra}
+      <OnlineLink game={game} />
     </div>
+  )
+}
+
+/** For games that also run online: a way to put everyone on their own phone. */
+export function OnlineLink({ game }: { game: GameInfo }) {
+  if (game.status !== 'ready' || !game.modes.includes('online')) return null
+  return (
+    <Link href={`/gameroom/online/${game.id}`} className="gr-online-link mt-4">
+      <Wifi size={18} className="flex-none" />
+      <span className="grid"><b>Everyone on their own phone?</b><span>Open an online table and share the code</span></span>
+    </Link>
   )
 }
 

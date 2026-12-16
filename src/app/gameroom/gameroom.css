@@ -821,3 +821,13 @@
 @media (prefers-reduced-motion: reduce) {
   .gr-root .gr-pop, .gr-root .gr-lives i[data-lose] { animation: none; }
 }
+
+/* ─── Phase 6: online tables ─────────────────────────────────────────────── */
+.gr-root .gr-online-link {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px;
+  border: 1px dashed var(--gr-line-hi); background: rgba(244, 192, 90, 0.06); color: var(--gr-text);
+}
+.gr-root .gr-online-link svg { color: var(--gr-gold); }
+.gr-root .gr-online-link b { font-weight: 800; }
+.gr-root .gr-online-link span span { font-size: 13px; color: var(--gr-muted); }
+.gr-root .gr-online-link:hover { border-color: var(--gr-gold); }
