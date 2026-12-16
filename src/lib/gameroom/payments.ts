@@ -7,9 +7,10 @@
 // to markPaid. markPaid only moves an 'unpaid' row, so running twice is safe.
 
 import Stripe from 'stripe'
-import { createClient } from '@/lib/supabase/server'
 import { money, tierFor, type RequestKind } from './requests'
 import { db } from './server'
+
+export { isOwner } from './server'
 
 export const REQUESTS_TABLE = 'gr_song_requests'
 export const REQUESTS_NOT_SET_UP = 'Song requests are not set up yet. Run supabase-migration-gameroom-requests.sql.'
@@ -65,17 +66,4 @@ export async function markPaid(session: any): Promise<{ id: string; kind: Reques
   // The session must be the one this row was created with.
   if (!data || data.stripe_session_id !== session.id) return null
   return data
-}
-
-/** Only the ORCA owner (ADMIN_EMAIL) runs the request queue: ORCA signup is open to anyone. */
-export async function isOwner(): Promise<boolean> {
-  const owner = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
-  if (!owner) return false
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    return !!user?.email && user.email.toLowerCase() === owner
-  } catch {
-    return false
-  }
 }

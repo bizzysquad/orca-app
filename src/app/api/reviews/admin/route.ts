@@ -1,17 +1,17 @@
 import { NextRequest } from 'next/server'
-import { requireUser } from '@/lib/supabase/requireUser'
 import { moderationFlags } from '@/lib/gameroom/filter'
 import { REVIEW_STATUSES, type ReviewRow, type ReviewStatus } from '@/lib/gameroom/reviews'
-import { checkWrite, db, json, readBody, serverError } from '@/lib/gameroom/server'
+import { checkWrite, db, json, readBody, requireOwner, serverError } from '@/lib/gameroom/server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-// Review moderation for the owner (ORCA login required). Used by the
+// Review moderation for the owner only (signed in with ADMIN_EMAIL; any
+// other ORCA login is refused, since ORCA signup is open). Used by the
 // Customer reviews panel in ORCA > DJ Maskoff > Settings.
 
 export async function GET() {
-  const denied = await requireUser()
+  const denied = await requireOwner()
   if (denied) return denied
   try {
     const { data, error } = await db()
@@ -28,7 +28,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
-  const denied = await requireUser()
+  const denied = await requireOwner()
   if (denied) return denied
   const blocked = checkWrite(req)
   if (blocked) return blocked
@@ -46,7 +46,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const denied = await requireUser()
+  const denied = await requireOwner()
   if (denied) return denied
   const id = req.nextUrl.searchParams.get('id') || ''
   if (!id) return json({ error: 'Pick a review' }, 400)

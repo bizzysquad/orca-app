@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createClient as createSessionClient } from '@/lib/supabase/server'
 
 // Service role client. The gr_* and dj_reviews tables give the browser roles
 // no access at all, so every read and write goes through here.
@@ -72,4 +73,26 @@ export function serverError(tag: string, err: unknown): NextResponse {
   if (isMissingTable(err)) return json({ error: NOT_SET_UP }, 503)
   console.error(`[${tag}]`, err)
   return json({ error: 'Something went wrong. Try again.' }, 500)
+}
+
+/**
+ * True only for the ORCA owner (signed in with ADMIN_EMAIL). ORCA signup is
+ * open to anyone, so "has an ORCA login" is not enough for owner tools like
+ * review moderation or the song request queue.
+ */
+export async function isOwner(): Promise<boolean> {
+  const owner = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+  if (!owner) return false
+  try {
+    const supabase = await createSessionClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    return !!user?.email && user.email.toLowerCase() === owner
+  } catch {
+    return false
+  }
+}
+
+/** 401 response unless the caller is the ORCA owner. */
+export async function requireOwner(): Promise<NextResponse | null> {
+  return (await isOwner()) ? null : json({ error: 'Not allowed' }, 401)
 }
