@@ -136,13 +136,13 @@ test('quiz: pass and play rotates turns and ranks players, ties share a place', 
   assert.deepEqual(tied.map(r => r.place), [1, 1, 3])
 })
 
-test('registry: every section has games, every game sits in a known section', () => {
+test('registry: every section has games, every game sits in exactly one known section', () => {
   const ids = CATEGORIES.map(c => c.id)
   for (const g of GAMES) {
-    assert.ok(g.cats.length > 0 && g.cats.every(c => ids.includes(c)), g.id)
+    assert.ok(typeof g.cat === 'string' && ids.includes(g.cat), g.id)
     assert.ok(g.tag && !/[-–—]/.test(g.tag), g.id)
   }
-  for (const c of CATEGORIES) assert.ok(GAMES.some(g => g.cats.includes(c.id)), c.id)
+  for (const c of CATEGORIES) assert.ok(GAMES.some(g => g.cat === c.id), c.id)
   assert.equal(new Set(CATEGORIES.map(c => c.slug)).size, CATEGORIES.length)
   assert.ok(!CATEGORIES.some(c => c.slug === 'multiplayer' || c.slug === 'games'))
 })

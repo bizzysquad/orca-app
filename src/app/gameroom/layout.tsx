@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Anton, Inter } from 'next/font/google'
+import { Anton, Inter, Nunito } from 'next/font/google'
 import './gameroom.css'
 
 const display = Anton({ subsets: ['latin'], weight: '400', variable: '--gr-font-display', display: 'swap' })
 const body = Inter({ subsets: ['latin'], variable: '--gr-font-body', display: 'swap' })
+const head = Nunito({ subsets: ['latin'], weight: ['800', '900'], variable: '--gr-font-head', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'GameRoom | DJ Maskoff Presents',
@@ -23,9 +24,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: '#0b0706',
+  themeColor: '#0c0a0a',
 }
 
 export default function GameRoomLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`gr-root ${display.variable} ${body.variable}`}>{children}</div>
+  return <div className={`gr-root ${display.variable} ${body.variable} ${head.variable}`}>{children}</div>
 }

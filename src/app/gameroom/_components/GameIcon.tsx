@@ -1,4 +1,4 @@
-// Original game icons for the GameRoom lounge: gold line work with red and
+// Original game icons for the GameRoom: cream line work with red and
 // ivory fills, drawn on a 64 box. The gradients live once in <IconDefs/>
 // (rendered by Shell), so every icon on the page can reference them.
 
@@ -13,10 +13,10 @@ export function IconDefs() {
     <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
       <defs>
         <linearGradient id="gr-g-gold" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="60">
-          <stop offset="0" stopColor="#fff2c8" />
-          <stop offset="0.38" stopColor="#f4c05a" />
-          <stop offset="0.72" stopColor="#b07a1f" />
-          <stop offset="1" stopColor="#f7d27a" />
+          <stop offset="0" stopColor="#fffaf0" />
+          <stop offset="0.45" stopColor="#f3e6cf" />
+          <stop offset="0.8" stopColor="#cdb994" />
+          <stop offset="1" stopColor="#efe0c2" />
         </linearGradient>
         <linearGradient id="gr-g-red" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="60">
           <stop offset="0" stopColor="#ff7a7a" />

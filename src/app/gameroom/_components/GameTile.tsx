@@ -1,19 +1,19 @@
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import type { GameInfo } from '@/lib/gameroom/registry'
 import { gameHref } from './GameCard'
 import { GameIcon } from './GameIcon'
 
-/** Gold framed lounge tile. Lays out as icon over name when narrow, side by side when wide. */
-export function GameTile({ game, wide, href }: { game: GameInfo; wide?: boolean; href?: string }) {
+/** Game card: art on the left, name and one line, arrow on the right. */
+export function GameTile({ game, href }: { game: GameInfo; wide?: boolean; href?: string }) {
   return (
-    <Link href={href || gameHref(game)} className="gr-tile" data-wide={wide ? 'true' : undefined} style={{ ['--tile' as string]: game.accent }}>
-      <span className="gr-tile-in">
-        <GameIcon id={game.id} className="gr-tile-icon" />
-        <span className="grid">
-          <span className="gr-tile-name">{game.name}</span>
-          <span className="gr-tile-sub">{game.tag}</span>
-        </span>
+    <Link href={href || gameHref(game)} className="gr-gcard" style={{ ['--tile' as string]: game.accent }}>
+      <GameIcon id={game.id} className="gr-gcard-icon" />
+      <span className="gr-gcard-text">
+        <span className="gr-gcard-name">{game.name}</span>
+        <span className="gr-gcard-hook">{game.hook}</span>
       </span>
+      <ArrowRight size={20} className="gr-gcard-go" aria-hidden="true" />
     </Link>
   )
 }

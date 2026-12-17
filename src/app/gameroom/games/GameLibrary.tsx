@@ -9,12 +9,12 @@ export function GameLibrary() {
   return (
     <>
       {CATEGORIES.map(c => {
-        const list = playable.filter(g => g.cats.includes(c.id))
+        const list = playable.filter(g => g.cat === c.id)
         if (!list.length) return null
         return (
           <section key={c.id} className="gr-wrap py-4" aria-label={c.label}>
             <div className="gr-row-head">
-              <h2>{c.label}</h2>
+              <h2 className="gr-head">{c.label}</h2>
               <Link href={`/gameroom/${c.slug}`}>See all</Link>
             </div>
             <div className="gr-lounge">{list.map(g => <GameTile key={g.id} game={g} />)}</div>

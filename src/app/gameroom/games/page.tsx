@@ -1,15 +1,18 @@
 import { Shell } from '../_components/Shell'
 import { GameLibrary } from './GameLibrary'
+import { CategoryStrip } from '../_components/CategoryStrip'
 
-export const metadata = { title: 'All Games | GameRoom' }
+export const metadata = { title: 'Explore | GameRoom' }
 
 export default function AllGames() {
   return (
     <Shell active="games">
-      <section className="gr-wrap pt-8 pb-4">
-        <p className="gr-eyebrow">The library</p>
-        <h1 className="gr-marquee mt-2" style={{ fontSize: 'clamp(36px, 10vw, 60px)' }}>All games</h1>
+      <section className="gr-wrap pt-6 pb-2">
+        <h1 className="gr-page-title">Explore</h1>
         <p className="gr-muted mt-2">Every game in the room. Tap one to play.</p>
+      </section>
+      <section className="gr-wrap pt-3 pb-2">
+        <CategoryStrip />
       </section>
       <GameLibrary />
     </Shell>
