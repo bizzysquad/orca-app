@@ -1,17 +1,17 @@
-import { notFound, redirect } from 'next/navigation'
-import { CATEGORIES, GAMES, MODE_LABEL, OLD_SECTIONS } from '@/lib/gameroom/registry'
+import { notFound } from 'next/navigation'
+import { CATEGORIES, GAMES, MODE_LABEL } from '@/lib/gameroom/registry'
 import { Shell } from '../_components/Shell'
 import { GameTile } from '../_components/GameTile'
 import { CategoryStrip } from '../_components/CategoryStrip'
 import { JoinBox } from '../_components/room/JoinBox'
 
 // One page per GameRoom section: /gameroom/cards, /arcade, /trivia, /party
-// and /multiplayer (built from each game's modes). Old section links redirect.
+// and /multiplayer (built from each game's modes). Old section links redirect in next.config.
 
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return [...CATEGORIES.map(c => ({ section: c.slug })), ...Object.keys(OLD_SECTIONS).map(section => ({ section })), { section: 'multiplayer' }]
+  return [...CATEGORIES.map(c => ({ section: c.slug })), { section: 'multiplayer' }]
 }
 
 export function generateMetadata({ params }: { params: { section: string } }) {
@@ -23,7 +23,6 @@ const ready = GAMES.filter(g => g.status !== 'soon')
 
 export default function SectionPage({ params }: { params: { section: string } }) {
   if (params.section === 'multiplayer') return <Multiplayer />
-  if (OLD_SECTIONS[params.section]) redirect(`/gameroom/${OLD_SECTIONS[params.section]}`)
   const cat = CATEGORIES.find(c => c.slug === params.section)
   if (!cat) notFound()
   const list = ready.filter(g => g.cat === cat.id)

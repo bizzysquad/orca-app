@@ -16,8 +16,7 @@ export const CATEGORIES: { id: CategoryId; label: string; short: string; slug: s
   { id: 'trivia', label: 'Trivia', short: 'Trivia', slug: 'trivia', blurb: 'Music, culture, throwbacks. Prove you know.' },
   { id: 'party', label: 'Party & Date Night', short: 'Party', slug: 'party', blurb: 'Get the whole table talking, or just the two of you.' },
 ]
-/** Old section links that now point somewhere else. */
-export const OLD_SECTIONS: Record<string, string> = { 'date-night': 'party' }
+
 export const MULTIPLAYER = { label: 'Multiplayer', short: 'Online', slug: 'multiplayer', blurb: 'Play with friends on their own phones, or share one phone with the table.' }
 
 export interface GameInfo {

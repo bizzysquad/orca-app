@@ -14,6 +14,10 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  redirects: async () => [
+    // GameRoom sections were merged: Date Night now lives in Party.
+    { source: '/gameroom/date-night', destination: '/gameroom/party', permanent: true },
+  ],
   headers: async () => [
     {
       // Prevent caching of HTML pages (so PWA always gets latest app shell)
