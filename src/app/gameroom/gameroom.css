@@ -470,7 +470,7 @@
 .gr-dom-pick[data-picked='true'] { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--gr-red), 0 0 18px -2px var(--gr-red); }
 .gr-dom-pick:disabled { opacity: 0.45; cursor: default; }
 
-/* ─── Dice District ─── */
+/* ─── dice (Cee-Lo, Craps) ─── */
 .gr-die {
   width: 66px; height: 66px; padding: 8px; border-radius: 16px; cursor: pointer;
   display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
@@ -480,7 +480,8 @@
 }
 .gr-die .gr-pip { margin: 18%; border-radius: 50%; background: #fff; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25); }
 .gr-die[data-sel='true'] { transform: translateY(-6px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 0 0 3px var(--gr-gold), 0 0 22px -2px var(--gr-gold); }
-.gr-die:disabled { cursor: default; }
+.gr-die:disabled, .gr-die[data-static] { cursor: default; }
+.gr-die-blank { background: rgba(255, 255, 255, 0.04); border: 1.5px dashed var(--gr-line-hi); box-shadow: none; }
 .gr-die[data-rolling='true'] { animation: gr-shake 0.38s ease; }
 @keyframes gr-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateY(-4px); } 75% { transform: rotate(12deg) translateY(-2px); } }
 
@@ -738,3 +739,12 @@
 .gr-root .gr-btn.gr-tier { justify-content: space-between; text-align: left; }
 .gr-root .gr-tier { border-radius: 14px; font-size: 15px; padding-top: 12px; padding-bottom: 12px; min-height: 64px; gap: 12px; }
 .gr-root .gr-tier-blurb { font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .8; white-space: normal; }
+
+/* Tonk spreads on the table, Blackjack hands */
+.gr-root .gr-spread { display: flex; padding: 6px 8px; border-radius: 12px; border: 1px solid transparent; background: rgba(0, 0, 0, 0.22); cursor: default; }
+.gr-root .gr-spread > * { width: 40px; flex: none; }
+.gr-root .gr-spread > * + * { margin-left: -22px; }
+.gr-root .gr-spread[data-target] { cursor: pointer; border-color: var(--gr-cream); box-shadow: 0 0 16px -4px var(--gr-cream); }
+.gr-root .gr-bj-row { display: flex; justify-content: center; }
+.gr-root .gr-bj-row > * { width: clamp(54px, 15vw, 78px); flex: none; }
+.gr-root .gr-bj-row > * + * { margin-left: clamp(-30px, -6vw, -18px); }

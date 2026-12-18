@@ -13,7 +13,7 @@ import { useRecent } from './_components/guest'
 
 const PLAYABLE = GAMES.filter(g => g.status !== 'soon')
 // Shown as Popular until enough real plays come in.
-const HOUSE_PICKS = ['spades', 'domino-lounge', 'four-in-a-row', 'pick-your-poison', 'dice-district', 'hot-seat']
+const HOUSE_PICKS = ['spades', 'domino-lounge', 'four-in-a-row', 'pick-your-poison', 'cee-lo', 'blackjack']
 
 export default function GameRoomHome() {
   const router = useRouter()

@@ -5,7 +5,8 @@ import { HOT_CARDS, HOT_DECKS } from '../../src/lib/gameroom/content/hotseat.ts'
 import { RUSH_CATEGORIES } from '../../src/lib/gameroom/content/wordrush.ts'
 import { boardFor, check, keyOf } from '../../src/lib/gameroom/wordrush.ts'
 import { deal, flip, hide, MEMORY_LEVELS, solved } from '../../src/lib/gameroom/games/memory.ts'
-import { bestIn, bestKeep, endTurn, keep, newGame, rollDice, scoreOf } from '../../src/lib/gameroom/games/dice.ts'
+import { ceeloRoll, newCeelo, nextCeeloRound, readCeelo, shooter } from '../../src/lib/gameroom/games/ceelo.ts'
+import { broke, crapsRoll, newCraps, placeBet } from '../../src/lib/gameroom/games/craps.ts'
 import { botMove, draw, fullSet, movesFor, need, newHand, pass, pips, play, type DominoState } from '../../src/lib/gameroom/games/domino.ts'
 
 const DASH = /[–—]| - |--/
@@ -91,47 +92,63 @@ test('memory: deals pairs, matches, flips misses back, and solves', () => {
   assert.equal(s.moves, 1 + s.cards.length / 2)
 })
 
-// ─── dice ───────────────────────────────────────────────────────────────────
+// ─── Cee-Lo ─────────────────────────────────────────────────────────────────
 
-test('dice: scoring table', () => {
-  assert.equal(scoreOf([1]), 100)
-  assert.equal(scoreOf([5]), 50)
-  assert.equal(scoreOf([1, 5, 5]), 200)
-  assert.equal(scoreOf([2, 2, 2]), 200)
-  assert.equal(scoreOf([1, 1, 1]), 1000)
-  assert.equal(scoreOf([4, 4, 4, 4]), 800)
-  assert.equal(scoreOf([6, 6, 6, 6, 6, 6]), 2400)
-  assert.equal(scoreOf([1, 2, 3, 4, 5, 6]), 1500)
-  assert.equal(scoreOf([2, 2, 3, 3, 6, 6]), 1500)
-  assert.equal(scoreOf([2]), null, 'a lone 2 scores nothing')
-  assert.equal(scoreOf([1, 2]), null, 'every kept die must count')
-  assert.equal(bestIn([2, 3, 4, 6, 6, 3]), 0)
-  assert.equal(bestIn([1, 1, 1, 5, 2, 3]), 1050)
-  assert.deepEqual(bestKeep([2, 5, 3]), [1])
+test('cee-lo: reading hands', () => {
+  assert.equal(readCeelo([6, 4, 5]).kind, 'win')
+  assert.equal(readCeelo([3, 1, 2]).kind, 'loss')
+  assert.equal(readCeelo([2, 2, 2]).kind, 'trips')
+  assert.equal(readCeelo([3, 3, 5]).label, 'Point of 5')
+  assert.equal(readCeelo([1, 6, 6]).label, 'Point of 1')
+  assert.equal(readCeelo([1, 3, 5]).kind, 'none')
+  const r = (d: number[]) => readCeelo(d).rank
+  assert.ok(r([4, 5, 6]) > r([6, 6, 6]))
+  assert.ok(r([1, 1, 1]) > r([2, 2, 6]))
+  assert.ok(r([2, 2, 6]) > r([5, 5, 1]))
+  assert.ok(r([5, 5, 1]) > r([1, 2, 3]))
 })
 
-test('dice: keep, hot dice, bank, bust and win', () => {
-  let s = newGame(2, 500)
-  s = { ...s, roll: [1, 5, 2, 3, 4, 6] }
-  assert.equal(keep(s, [2]), null)
-  s = keep(s, [0, 1])!
-  assert.equal(s.banked, 150)
-  assert.equal(s.left, 4)
-  // Hot dice: keep every die and all six come back.
-  s = keep({ ...s, roll: [1, 1, 1, 5] }, [0, 1, 2, 3])!
-  assert.equal(s.banked, 1200)
-  assert.equal(s.left, 6)
-  s = endTurn(s)
-  assert.equal(s.scores[0], 1200)
-  assert.equal(s.winner, 0, 'reaching the target wins')
-  // A bust loses the turn's points.
-  let b = newGame(2)
-  b = keep({ ...b, roll: [1, 2, 3, 4, 6, 6] }, [0])!
-  b = rollDice({ ...b, left: 1 }, () => 0.2) // a 2
-  assert.equal(b.bust, true)
-  b = endTurn(b)
-  assert.deepEqual(b.scores, [0, 0])
-  assert.equal(b.turn, 1)
+test('cee-lo: rolls, re-rolls, roll offs and the game', () => {
+  let s = newCeelo(2, 2)
+  s = ceeloRoll(s, [1, 3, 5])
+  assert.equal(shooter(s), 0, 'nothing means roll again')
+  s = ceeloRoll(s, [2, 2, 4])
+  assert.equal(shooter(s), 1)
+  s = ceeloRoll(s, [5, 5, 4])
+  assert.equal(s.rolloff, true, 'same point rolls off')
+  assert.deepEqual(s.order, [0, 1])
+  s = ceeloRoll(ceeloRoll(s, [6, 6, 6]), [1, 2, 3])
+  assert.equal(s.roundWinner, 0)
+  assert.deepEqual(s.wins, [1, 0])
+  s = nextCeeloRound(s)
+  assert.equal(shooter(s), 1, 'first roll moves a seat each round')
+  s = ceeloRoll(ceeloRoll(s, [1, 2, 3]), [4, 5, 6])
+  assert.equal(s.champion, 0)
+})
+
+// ─── Craps ──────────────────────────────────────────────────────────────────
+
+test('craps: come out, point, seven out and pushes', () => {
+  let s = newCraps(100)
+  assert.equal(placeBet(s, 'pass', 500), null, 'cannot bet more than the stack')
+  s = crapsRoll(placeBet(s, 'pass', 10)!, [3, 4])
+  assert.equal(s.stack, 110)
+  s = crapsRoll(placeBet(s, 'pass', 10)!, [1, 1])
+  assert.equal(s.stack, 100)
+  s = crapsRoll(placeBet(s, 'pass', 20)!, [2, 2])
+  assert.equal(s.point, 4)
+  assert.equal(placeBet(s, 'pass', 10), null, 'no new bet while a point is on')
+  s = crapsRoll(s, [5, 6])
+  assert.equal(s.point, 4, '11 does nothing with a point on')
+  s = crapsRoll(s, [1, 3])
+  assert.equal(s.stack, 120)
+  assert.equal(s.point, null)
+  s = crapsRoll(placeBet(s, 'dont', 20)!, [6, 6])
+  assert.equal(s.stack, 120, "12 pushes on Don't Pass")
+  s = crapsRoll(crapsRoll(placeBet(s, 'dont', 20)!, [4, 4]), [3, 4])
+  assert.equal(s.stack, 140, "seven out pays Don't Pass")
+  s = crapsRoll(placeBet(s, 'pass', 140)!, [1, 2])
+  assert.equal(broke(s), true)
 })
 
 // ─── dominoes ───────────────────────────────────────────────────────────────

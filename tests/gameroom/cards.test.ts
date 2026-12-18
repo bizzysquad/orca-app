@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cardId, newDeck, shuffle, type Card } from '../../src/lib/gameroom/games/cards.ts'
 import {
-  botDiscard, botStep, cardCount, discardCard, drawCard, newPittyHand, nextPittyHand, pairable, pairUp, pittyNeed, top, unseen,
+  botDiscard, botStep, cardCount, discardCard, drawCard, dropPair, handPairs, mustPair, newPittyHand, nextPittyHand, pairable, pairUp, pittyNeed, top, unseen,
   type PittyState,
 } from '../../src/lib/gameroom/games/pittypat.ts'
 import {
@@ -51,7 +51,8 @@ function rigged(): PittyState {
 
 test('pitty pat: a match in hand must pair, then you discard', () => {
   let s = rigged()
-  assert.deepEqual(pairable(s), [0])
+  assert.deepEqual(pairable(s), [0, 1], 'the 7 matches, and the wild 2 could too')
+  assert.deepEqual(mustPair(s), [0])
   assert.equal(pittyNeed(s), 'pair')
   assert.throws(() => drawCard(s), 'cannot draw while holding a pair')
   s = pairUp(s, 0)
@@ -72,11 +73,43 @@ test('pitty pat: drawing a match pairs it on the spot; a miss means discard', ()
   assert.equal(s.hands[0].length, 5)
   assert.equal(s.pairs[0].length, 1)
   assert.equal(pittyNeed(s), 'discard')
-  s = discardCard(s, 0)
-  s = drawCard(s) // seat 1 draws the king, top is the 2
+  s = discardCard(s, 2)
+  s = drawCard(s) // seat 1 draws the king, top is the 4
   assert.equal(s.last!.kind, 'draw')
   assert.equal(s.hands[1].length, 6)
   assert.equal(pittyNeed(s), 'discard')
+})
+
+test('pitty pat: 2s are wild and any pair in hand can go down', () => {
+  const base = rigged()
+  assert.deepEqual(handPairs([c(7, 'h'), c(7, 'c'), c(9, 'd')]), [[0, 1]], 'any suits pair')
+  assert.deepEqual(handPairs([c(2, 's'), c(9, 'd')]), [[0, 1]], 'a 2 pairs with anything')
+  // Lay a pair from hand on your turn.
+  let s: PittyState = { ...base, hands: [[c(10, 'h'), c(10, 'c'), c(4, 'd')], base.hands[1]], discard: [c(8, 'c')] }
+  s = dropPair(s, 0, 1)
+  assert.equal(s.pairs[0].length, 1)
+  assert.deepEqual(s.hands[0], [c(4, 'd')])
+  assert.equal(s.turn, 0, 'still your turn')
+  assert.throws(() => dropPair({ ...s, hands: [[c(4, 'd'), c(5, 'd')], base.hands[1]] }, 0, 1))
+  // A 2 on top must be paired with anything.
+  s = { ...base, hands: [[c(13, 'h'), c(4, 'd')], base.hands[1]], discard: [c(2, 'c')] }
+  assert.equal(pittyNeed(s), 'pair')
+  // Your own 2 can take the top card, but you are not forced to use it.
+  s = { ...base, hands: [[c(2, 'h'), c(4, 'd')], base.hands[1]], discard: [c(13, 'c')], stock: [c(9, 'h')] }
+  assert.equal(pittyNeed(s), 'draw')
+  assert.deepEqual(pairable(s), [0])
+  s = pairUp(s, 0)
+  assert.equal(s.pairs[0].length, 1)
+  // A plucked 2 goes to your hand, where it pairs with any card you hold.
+  s = drawCard({ ...base, hands: [[c(4, 'd'), c(6, 's')], base.hands[1]], discard: [c(13, 'c')], stock: [c(2, 'd')] })
+  assert.equal(s.last!.kind, 'draw')
+  assert.equal(pittyNeed(s), 'discard')
+  assert.equal(handPairs(s.hands[0]).length, 2, 'the 2 can pair the 4 or the 6')
+  s = dropPair(s, 1, 2)
+  assert.deepEqual(s.hands[0], [c(4, 'd')])
+  // Laying down your last pair wins the hand.
+  s = dropPair({ ...base, hands: [[c(2, 'h'), c(12, 'd')], base.hands[1]] }, 0, 1)
+  assert.equal(s.handWinner, 0)
 })
 
 test('pitty pat: pairing or throwing your last card wins the hand, wins add up to a champion', () => {
@@ -252,4 +285,148 @@ test('solitaire: following hints never breaks the deck and often wins', () => {
     if (s.won) wins++
   }
   assert.ok(wins >= 3, `hints won ${wins} of 40`)
+})
+
+// ─── tonk ───────────────────────────────────────────────────────────────────
+
+import {
+  botTonk, cardValue, discardTonk, drawTonk, dropTonk, findSpread, handTotal, hitTonk, isRun, isSet, newTonkHand, spreadTonk, takeTonk,
+  type TonkState,
+} from '../../src/lib/gameroom/games/tonk.ts'
+
+const tonkTable = (hands: Card[][], extra: Partial<TonkState> = {}): TonkState => ({
+  players: hands.length, hands, stock: [c(2, 'c'), c(3, 'c'), c(4, 'c')], discard: [c(9, 'h')], spreads: [], turn: 0, stage: 'start',
+  drawn: null, last: null, handWinner: null, how: null, earned: 0, wins: hands.map(() => 0), target: 5, champion: null, leader: 0, ...extra,
+})
+
+test('tonk: values and spreads', () => {
+  assert.equal(cardValue(c(13, 's')), 10)
+  assert.equal(cardValue(c(1, 's')), 1)
+  assert.equal(handTotal([c(1, 's'), c(10, 'h'), c(12, 'd')]), 21)
+  assert.ok(isSet([c(7, 's'), c(7, 'h'), c(7, 'd')]))
+  assert.ok(!isSet([c(7, 's'), c(7, 'h')]))
+  assert.ok(isRun([c(3, 'h'), c(1, 'h'), c(2, 'h')]), 'ace plays low')
+  assert.ok(!isRun([c(12, 'h'), c(13, 'h'), c(1, 'h')]), 'ace does not wrap')
+  assert.ok(!isRun([c(3, 'h'), c(4, 'h'), c(5, 's')]))
+  assert.deepEqual(findSpread([c(9, 's'), c(4, 'd'), c(9, 'h'), c(2, 'c'), c(9, 'c')]), [0, 2, 4])
+})
+
+test('tonk: every deal is legal and a 49 or 50 wins on the deal', () => {
+  for (let seed = 1; seed < 200; seed++) {
+    const s = newTonkHand(3, seeded(seed))
+    const seen = new Set([...s.hands.flat(), ...s.stock, ...s.discard].map(cardId))
+    assert.equal(seen.size, 52)
+    if (s.how === 'deal') {
+      const t = handTotal(s.hands[s.handWinner!])
+      assert.ok(t === 49 || t === 50)
+      assert.equal(s.wins[s.handWinner!], 2)
+    }
+  }
+})
+
+test('tonk: draw, spread, hit, throw and Tonk out', () => {
+  let s = tonkTable([[c(5, 's'), c(5, 'h'), c(5, 'd'), c(6, 'c'), c(13, 'h')], [c(10, 's'), c(10, 'h'), c(2, 'd'), c(3, 'd'), c(9, 'd')]])
+  assert.equal(spreadTonk(s, [0, 1, 2]), null, 'must draw first')
+  s = takeTonk(s)
+  assert.equal(s.hands[0].length, 6)
+  s = spreadTonk(s, [0, 1, 2])!
+  assert.equal(s.spreads.length, 1)
+  assert.equal(spreadTonk(s, [0, 1]), null)
+  s = discardTonk(s, 1)!
+  assert.equal(s.turn, 1)
+  s = drawTonk(s) // the 4 of clubs
+  assert.equal(hitTonk(s, 0, 0), null, 'a ten does not fit the fives')
+  s = discardTonk(s, s.hands[1].length - 1)!
+  // Player 0 holds the 6 of clubs and the 9 of hearts; take nothing useful, then go out.
+  s = { ...s, hands: [[c(5, 'c')], s.hands[1]] }
+  s = drawTonk(s)
+  s = hitTonk(s, 0, 0)!
+  s = discardTonk(s, 0)!
+  assert.equal(s.how, 'tonk')
+  assert.equal(s.handWinner, 0)
+  assert.equal(s.wins[0], 2, 'Tonk out pays double')
+})
+
+test('tonk: drop wins low, gets caught on a tie, stock runs out', () => {
+  const low = tonkTable([[c(1, 's'), c(2, 'h')], [c(3, 's'), c(4, 'h')], [c(10, 's')]])
+  let s = dropTonk(low)
+  assert.equal(s.how, 'drop')
+  assert.equal(s.wins[0], 1)
+  s = dropTonk(tonkTable([[c(4, 's'), c(3, 'h')], [c(7, 'd')], [c(10, 's')]]))
+  assert.equal(s.how, 'caught')
+  assert.equal(s.handWinner, 1)
+  assert.equal(s.wins[1], 2)
+  s = tonkTable([[c(9, 's'), c(9, 'h')], [c(2, 'd'), c(13, 'c')]], { stock: [c(8, 'c')] })
+  s = discardTonk(drawTonk(s), 0)!
+  assert.equal(s.how, 'stock')
+  assert.equal(s.handWinner, 1)
+})
+
+test('tonk: computer hands always finish', () => {
+  for (let seed = 1; seed < 60; seed++) {
+    let s = newTonkHand(4, seeded(seed))
+    let steps = 0
+    while (s.handWinner === null && steps++ < 2000) s = botTonk(s, seed % 2 ? 'sharp' : 'easy')
+    assert.notEqual(s.handWinner, null, `seed ${seed}`)
+    const cards = [...s.hands.flat(), ...s.stock, ...s.discard, ...s.spreads.flatMap(x => x.cards)]
+    assert.equal(new Set(cards.map(cardId)).size, 52)
+  }
+})
+
+// ─── blackjack ──────────────────────────────────────────────────────────────
+
+import { bjDeal, bjDouble, bjHit, bjMoves, bjSplit, bjStand, handValue, newBlackjack, type BjState } from '../../src/lib/gameroom/games/blackjack.ts'
+
+/** A table whose shoe deals these cards in this order (player, dealer, player, dealer, then hits). */
+const bjTable = (order: Card[], stack = 1000): BjState => {
+  const filler = Array.from({ length: 60 }, () => c(2, 'c'))
+  return { ...newBlackjack(seeded(1), stack), shoe: [...filler, ...order.slice().reverse()] }
+}
+
+test('blackjack: hand values', () => {
+  assert.deepEqual(handValue([c(1, 's'), c(6, 'h')]), { total: 17, soft: true })
+  assert.deepEqual(handValue([c(1, 's'), c(6, 'h'), c(10, 'd')]), { total: 17, soft: false })
+  assert.equal(handValue([c(1, 's'), c(1, 'h'), c(9, 'd')]).total, 21)
+  assert.equal(handValue([c(13, 's'), c(12, 'h'), c(2, 'd')]).total, 22)
+})
+
+test('blackjack: naturals, stand, bust and dealer draws', () => {
+  let s = bjDeal(bjTable([c(1, 's'), c(9, 'h'), c(13, 'd'), c(7, 'c')]), 10, seeded(2))!
+  assert.equal(s.phase, 'done')
+  assert.equal(s.hands[0].outcome, 'blackjack')
+  assert.equal(s.stack, 1015, 'blackjack pays 3 to 2')
+  s = bjDeal(bjTable([c(10, 's'), c(10, 'h'), c(8, 'd'), c(7, 'c')]), 10, seeded(2))!
+  s = bjStand(s)
+  assert.equal(s.hands[0].outcome, 'win', '18 beats 17')
+  assert.equal(s.stack, 1010)
+  s = bjDeal(bjTable([c(10, 's'), c(10, 'h'), c(6, 'd'), c(6, 'c'), c(9, 'd')]), 10, seeded(2))!
+  s = bjHit(s)
+  assert.equal(s.hands[0].outcome, 'bust')
+  assert.equal(s.dealer.length, 2, 'dealer does not draw when you bust')
+  assert.equal(s.stack, 990)
+  s = bjDeal(bjTable([c(10, 's'), c(5, 'h'), c(9, 'd'), c(6, 'c'), c(13, 'd')]), 10, seeded(2))!
+  s = bjStand(s)
+  assert.equal(handValue(s.dealer).total, 21, 'dealer hits 11 to 21')
+  assert.equal(s.hands[0].outcome, 'lose')
+})
+
+test('blackjack: double and split', () => {
+  let s = bjDeal(bjTable([c(6, 's'), c(10, 'h'), c(5, 'd'), c(7, 'c'), c(10, 'd')]), 20, seeded(2))!
+  assert.ok(bjMoves(s).double)
+  s = bjDouble(s)
+  assert.equal(s.hands[0].bet, 40)
+  assert.equal(s.hands[0].outcome, 'win')
+  assert.equal(s.stack, 1040)
+  s = bjDeal(bjTable([c(8, 's'), c(10, 'h'), c(8, 'd'), c(9, 'c'), c(3, 'h'), c(13, 'c'), c(10, 'c')]), 10, seeded(2))!
+  assert.ok(bjMoves(s).split)
+  s = bjSplit(s) // 8+3 and 8+K
+  assert.equal(s.hands.length, 2)
+  assert.equal(s.active, 0)
+  s = bjHit(s) // 8+3+10 = 21, done
+  assert.equal(s.active, 1)
+  s = bjStand(s) // 18 against the dealer's 19
+  assert.equal(s.phase, 'done')
+  assert.deepEqual(s.hands.map(h => h.outcome), ['win', 'lose'])
+  assert.equal(s.stack, 1000, 'one hand won, one lost')
+  assert.equal(bjDeal(s, 5000, seeded(2)), null, 'cannot bet more than the stack')
 })

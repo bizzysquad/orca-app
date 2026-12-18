@@ -1,10 +1,14 @@
 // Pitty Pat: the Southern pairing game. Two to four players, five cards each,
 // one card turned up to start the discard pile.
 //
-// On your turn, if you hold a card that matches the rank of the top discard
-// you must pair it: both cards leave play. Otherwise draw from the stock, and
-// if the drawn card matches the top discard it pairs right away. Then discard
-// one card. The first player with an empty hand, by pairing or by throwing
+// Any two cards of the same rank make a pair, whatever the suit, and every 2
+// is wild: a 2 pairs with any card.
+// On your turn you can lay down any pairs you hold. If you hold a card of the
+// same rank as the top discard you must pair it (a 2 on top matches anything,
+// and you may use your own 2 on the top card if you like). Otherwise draw
+// from the stock (pluck). A plucked card of the same rank as the top discard
+// pairs right away. Pluck a 2 and it goes to your hand, where it pairs with any
+// card you hold. Then discard one card. The first player with an empty hand, by pairing or by throwing
 // their last card, wins the hand.
 // If the stock runs dry the discards under the top card are shuffled back in.
 // Win hands to win the game: first to the target takes it.
@@ -16,8 +20,10 @@ export type PittyLevel = 'easy' | 'sharp'
 
 export interface PittyAction {
   seat: number
-  kind: 'pair' | 'draw' | 'drawpair' | 'discard'
+  kind: 'pair' | 'draw' | 'drawpair' | 'discard' | 'handpair'
   card: Card
+  /** The other card of a pair laid from hand. */
+  with?: Card
 }
 
 export interface PittyState {
@@ -74,20 +80,48 @@ export function newPittyHand(players: number, rand: () => number, opts: { wins?:
   }
 }
 
-/** Hand indexes of cards that pair with the top discard. */
+export const WILD = 2
+/** Two cards pair when the ranks match or either one is a 2. */
+export const matches = (a: Card, b: Card) => a.rank === b.rank || a.rank === WILD || b.rank === WILD
+
+/** Hand indexes of cards that pair with the top discard (2s included). */
 export function pairable(s: PittyState, seat = s.turn): number[] {
   const t = top(s)
   if (!t || s.handWinner !== null) return []
   const out: number[] = []
-  s.hands[seat].forEach((c, i) => { if (c.rank === t.rank) out.push(i) })
+  s.hands[seat].forEach((c, i) => { if (matches(c, t)) out.push(i) })
   return out
+}
+
+/** Hand indexes that must pair the top card: a true rank match, or anything when a 2 is on top. */
+export function mustPair(s: PittyState, seat = s.turn): number[] {
+  const t = top(s)
+  if (!t || s.handWinner !== null) return []
+  const out: number[] = []
+  s.hands[seat].forEach((c, i) => { if (c.rank === t.rank || t.rank === WILD) out.push(i) })
+  return out
+}
+
+/** Pairs sitting in a hand, as index pairs. Natural pairs first, then a 2 with the highest other card. */
+export function handPairs(hand: Card[]): [number, number][] {
+  const out: [number, number][] = []
+  for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) {
+    if (hand[i].rank === hand[j].rank) out.push([i, j])
+  }
+  const wild = (k: number) => hand[k].rank === WILD
+  const withTwo: [number, number][] = []
+  for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) {
+    if (hand[i].rank !== hand[j].rank && (wild(i) || wild(j))) withTwo.push([i, j])
+  }
+  const other = ([i, j]: [number, number]) => hand[wild(i) ? j : i].rank
+  return [...out, ...withTwo.sort((x, y) => other(y) - other(x))]
 }
 
 /** What the player to move has to do now. */
 export function pittyNeed(s: PittyState): 'pair' | 'draw' | 'discard' | 'done' {
   if (s.handWinner !== null) return 'done'
   if (s.stage === 'discard') return 'discard'
-  return pairable(s).length ? 'pair' : 'draw'
+  return mustPair(s).length ? 'pair' : 'draw'
 }
 
 function endHand(s: PittyState, winner: number): PittyState {
@@ -109,6 +143,20 @@ function layPair(s: PittyState, handIndex: number, kind: 'pair' | 'drawpair'): P
   return hand.length === 0 ? endHand(next, seat) : next
 }
 
+/** Lay down two cards from your own hand as a pair, any time on your turn. */
+export function dropPair(s: PittyState, i: number, j: number): PittyState {
+  if (s.handWinner !== null) throw new Error('This hand is over')
+  const seat = s.turn
+  const hand = s.hands[seat]
+  if (i === j || !hand[i] || !hand[j] || !matches(hand[i], hand[j])) throw new Error('Those two do not pair')
+  const a = hand[i], b = hand[j]
+  const rest = hand.filter((_, k) => k !== i && k !== j)
+  const hands = s.hands.slice(); hands[seat] = rest
+  const pairs = s.pairs.slice(); pairs[seat] = [...pairs[seat], [a, b]]
+  const next: PittyState = { ...s, hands, pairs, last: { seat, kind: 'handpair', card: a, with: b } }
+  return rest.length === 0 ? endHand(next, seat) : next
+}
+
 /** Pair a card from hand with the top discard. */
 export function pairUp(s: PittyState, handIndex: number): PittyState {
   if (s.stage !== 'start' || !pairable(s).includes(handIndex)) throw new Error('No pair there')
@@ -117,7 +165,7 @@ export function pairUp(s: PittyState, handIndex: number): PittyState {
 
 /** Draw from the stock (only when nothing in hand pairs). A drawn match pairs itself. */
 export function drawCard(s: PittyState, rand: () => number = Math.random): PittyState {
-  if (s.stage !== 'start' || s.handWinner !== null || pairable(s).length) throw new Error('Cannot draw now')
+  if (s.stage !== 'start' || s.handWinner !== null || mustPair(s).length) throw new Error('Cannot draw now')
   let stock = s.stock.slice()
   let discard = s.discard
   if (!stock.length) {
@@ -192,17 +240,28 @@ export function botDiscard(s: PittyState, level: PittyLevel, rand: () => number 
   let best = 0
   let low = Infinity
   hand.forEach((c, i) => {
+    // Never hand the next player a wild 2 if anything else can go.
     // A fresh draw the table has not seen yet gets no special treatment.
-    const n = unseen(s, s.turn, c.rank) + rand() * 0.5
+    const n = (c.rank === WILD ? 100 : unseen(s, s.turn, c.rank)) + rand() * 0.5
     if (n < low) { low = n; best = i }
   })
   return best
 }
 
-/** One full computer step: pair, draw or discard. */
+/** One full computer step: lay a pair from hand, pair the top, draw or discard. */
 export function botStep(s: PittyState, level: PittyLevel, rand: () => number = Math.random): PittyState {
+  if (s.handWinner !== null) return s
+  const hand = s.hands[s.turn]
+  // Lay down whatever pairs up, natural pairs first, then a 2 with the
+  // highest card left (handPairs orders them that way).
+  const own = handPairs(hand)
+  if (own.length) return dropPair(s, own[0][0], own[0][1])
   const need = pittyNeed(s)
-  if (need === 'pair') return pairUp(s, pairable(s)[0])
+  if (need === 'pair') {
+    const forced = mustPair(s)
+    return pairUp(s, forced.find(i => hand[i].rank !== WILD) ?? forced[0])
+  }
+  if (need === 'draw' && pairable(s).length && (level === 'easy' || hand.length === 1)) return pairUp(s, pairable(s)[0])
   if (need === 'draw') return drawCard(s, rand)
   if (need === 'discard') return discardCard(s, botDiscard(s, level, rand))
   return s

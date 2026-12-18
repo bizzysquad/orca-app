@@ -148,16 +148,49 @@ const ICONS: Record<string, () => JSX.Element> = {
       <path d="M30 6 l-4 7 h5 l-3 6" stroke={GOLD} strokeWidth="2.4" />
     </g>
   ),
-  'dice-district': () => (
+  'cee-lo': () => (
+    <g>
+      <rect x="4" y="30" width="20" height="20" rx="4" fill={IVORY} stroke="#7a6a52" strokeWidth="1.4" transform="rotate(-12 14 40)" />
+      {pips([[9, 35], [14, 40], [19, 45], [9, 45], [19, 35]], 2, DARK)}
+      <rect x="22" y="12" width="20" height="20" rx="4" fill={RED} stroke="#5a0010" strokeWidth="1.4" />
+      {pips([[27, 17], [37, 17], [27, 27], [37, 27]], 2)}
+      <rect x="40" y="32" width="20" height="20" rx="4" fill={IVORY} stroke="#7a6a52" strokeWidth="1.4" transform="rotate(10 50 42)" />
+      {pips([[45, 37], [55, 37], [45, 42], [55, 42], [45, 47], [55, 47]], 2, DARK)}
+    </g>
+  ),
+  craps: () => (
     <g>
       <g transform="rotate(-14 22 40)">
         <rect x="8" y="26" width="28" height="28" rx="6" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
         {pips([[15, 33], [29, 33], [22, 40], [15, 47], [29, 47]])}
       </g>
       <g transform="rotate(16 42 24)">
-        <rect x="28" y="10" width="28" height="28" rx="6" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
-        {pips([[35, 17], [49, 31], [42, 24]])}
+        <rect x="28" y="10" width="28" height="28" rx="6" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+        {pips([[35, 17], [49, 31]], 2.6, DARK)}
       </g>
+    </g>
+  ),
+  blackjack: () => (
+    <g>
+      <g transform="rotate(-12 24 34)">
+        <rect x="8" y="12" width="28" height="40" rx="4" fill={IVORY} stroke="#7a6a52" strokeWidth="1.6" />
+        <text x="13" y="26" fontSize="12" fontWeight="900" fill={DARK} stroke="none" fontFamily="sans-serif">A</text>
+        <path d="M22 30 c-3 5 -8 7 -8 11 c0 3 2 5 5 5 c1.5 0 2.5 -1 3 -2 l-1.5 5 h3 l-1.5 -5 c0.5 1 1.5 2 3 2 c3 0 5 -2 5 -5 c0 -4 -5 -6 -8 -11 z" fill={DARK} stroke="none" />
+      </g>
+      <g transform="rotate(10 42 34)">
+        <rect x="28" y="12" width="28" height="40" rx="4" fill={RED} stroke="#5a0010" strokeWidth="1.6" />
+        <text x="33" y="26" fontSize="12" fontWeight="900" fill="#fff" stroke="none" fontFamily="sans-serif">K</text>
+        <path d="M36 36 l6 -6 l6 6 l-6 6 z" fill="#fff" stroke="none" />
+      </g>
+    </g>
+  ),
+  tonk: () => (
+    <g>
+      <rect x="6" y="18" width="22" height="32" rx="3" fill={IVORY} stroke="#7a6a52" strokeWidth="1.4" transform="rotate(-18 17 34)" />
+      <rect x="21" y="12" width="22" height="32" rx="3" fill={IVORY} stroke="#7a6a52" strokeWidth="1.4" />
+      <rect x="36" y="18" width="22" height="32" rx="3" fill={RED} stroke="#5a0010" strokeWidth="1.4" transform="rotate(18 47 34)" />
+      <text x="25" y="26" fontSize="11" fontWeight="900" fill={DARK} stroke="none" fontFamily="sans-serif">7</text>
+      <path d="M14 56 H50" stroke={GOLD} strokeWidth="3" />
     </g>
   ),
   'never-have-i-ever': () => (

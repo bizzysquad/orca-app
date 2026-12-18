@@ -110,9 +110,11 @@ export function PittyView({ room, send }: ViewProps) {
   const lastKey = v.last ? `${v.last.seat}${v.last.kind}${v.last.card?.rank}${v.last.card?.suit}` : ''
   useEffect(() => { if (lastKey) sfx(v.last.kind.includes('pair') ? 'right' : v.last.kind === 'discard' ? 'drop' : 'tap') }, [lastKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const start = need === 'pair' || need === 'draw'
+  const own: [number, number][] = myTurn ? (v.handPairs || []).slice(0, 4) : []
   const tap = (i: number) => {
     if (!myTurn) return
-    if (need === 'pair') { if (v.pairable.includes(i)) void act({ type: 'pair', card: i }); return }
+    if (start) { if (v.pairable.includes(i)) void act({ type: 'pair', card: i }); return }
     if (need === 'discard') {
       if (pick === i) { void act({ type: 'discard', card: i }); setPick(null) } else { setPick(i); sfx('tap') }
     }
@@ -124,12 +126,13 @@ export function PittyView({ room, send }: ViewProps) {
     const who = l.seat === me ? 'You' : label(l.seat)
     if (l.kind === 'pair') return `${who} paired the ${plural(l.card)}.`
     if (l.kind === 'drawpair') return `${who} drew a ${rankLabel(l.card.rank)} and paired it.`
+    if (l.kind === 'handpair') return `${who} laid down ${rankLabel(l.card.rank)} and ${rankLabel(l.with.rank)}.`
     if (l.kind === 'draw') return l.card ? `You drew the ${cardName(l.card)}.` : `${who} drew a card.`
     return `${who} threw the ${cardName(l.card)}.`
   })()
   const prompt = !myTurn ? `${label(v.turn)}'s turn`
     : need === 'pair' ? 'You have a match. Tap it to pair'
-    : need === 'draw' ? 'No match. Draw from the stock'
+    : need === 'draw' ? (v.pairable.length ? 'Use your 2 on the top card, or draw' : 'No match. Draw from the stock')
     : pick === null ? 'Tap a card to throw' : 'Tap it again to throw it'
 
   return (
@@ -177,7 +180,7 @@ export function PittyView({ room, send }: ViewProps) {
           <p className="gr-turn"><span className="gr-dot" data-seat={myTurn ? 0 : 1} />{prompt}</p>
           <div className="gr-pp-hand" aria-label="Your cards">
             {hand.map((card, i) => {
-              const live = myTurn && v.pairable.includes(i)
+              const live = myTurn && start && v.pairable.includes(i)
               const fresh = !!v.drawn && v.drawn.rank === card.rank && v.drawn.suit === card.suit
               return (
                 <button key={`${card.rank}${card.suit}`} type="button" className="gr-pc-btn" disabled={!(myTurn && (need === 'discard' || live))} onClick={() => tap(i)}
@@ -191,6 +194,11 @@ export function PittyView({ room, send }: ViewProps) {
           <div className="flex justify-center gap-2 flex-wrap">
             {myTurn && need === 'draw' && <button type="button" className="gr-btn gr-btn-go" onClick={() => void act({ type: 'draw' })}>Draw</button>}
             {myTurn && need === 'pair' && <button type="button" className="gr-btn gr-btn-go" onClick={() => tap(v.pairable[0])}>Pair it</button>}
+            {own.map(([a, b]) => hand[a] && hand[b] && (
+              <button key={`${a}-${b}`} type="button" className="gr-btn gr-btn-line gr-btn-sm" onClick={() => void act({ type: 'handpair', a, b })}>
+                Lay down {rankLabel(hand[a].rank)} + {rankLabel(hand[b].rank)}
+              </button>
+            ))}
             {myTurn && need === 'discard' && pick !== null && hand[pick] && <button type="button" className="gr-btn gr-btn-go" onClick={() => tap(pick)}>Throw the {rankLabel(hand[pick].rank)}</button>}
             <span className="self-center text-sm gr-muted font-bold">{v.pairs[me].length} {v.pairs[me].length === 1 ? 'pair' : 'pairs'} down · {v.wins[me]} won</span>
           </div>

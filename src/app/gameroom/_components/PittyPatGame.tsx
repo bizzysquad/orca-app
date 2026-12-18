@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Cpu, RotateCcw, Settings2, Users } from 'lucide-react'
 import { cardName, rankLabel, type Card } from '@/lib/gameroom/games/cards'
 import {
-  botStep, discardCard, drawCard, newPittyHand, nextPittyHand, pairable, pairUp, pittyNeed, top, PITTY_TARGET,
+  botStep, discardCard, drawCard, dropPair, handPairs, newPittyHand, nextPittyHand, pairable, pairUp, pittyNeed, top, PITTY_TARGET,
   type PittyLevel, type PittyState,
 } from '@/lib/gameroom/games/pittypat'
 import { checkNickname, NICK_MAX } from '@/lib/gameroom/filter'
@@ -127,7 +127,7 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
               {[1, 3, 5].map(n => <button key={n} type="button" aria-pressed={target === n} onClick={() => setTarget(n)}>{n === 1 ? 'One hand' : `First to ${n}`}</button>)}
             </div>
           </div>
-          <p className="gr-hint">Five cards each. Pair the top card of the discard pile if you can, otherwise draw. Then throw a card. Empty your hand first to win.</p>
+          <p className="gr-hint">Five cards each. Lay down any pairs you hold, any suit. 2s are wild and pair with anything. Pair the top card of the discard pile if you can, otherwise draw. Then throw a card. Empty your hand first to win.</p>
           {error && <p className="gr-error" role="alert">{error}</p>}
           <button type="submit" className="gr-btn gr-btn-go gr-btn-block">Deal</button>
         </form>
@@ -145,7 +145,8 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
   const viewer = mode === 'cpu' ? 0 : s.last && s.handWinner !== null ? s.last.seat : s.turn
   const myTurn = s.handWinner === null && s.turn === viewer && human(s.turn)
   const need = pittyNeed(s)
-  const canPair = myTurn && need === 'pair' ? pairable(s) : []
+  const canPair = myTurn && (need === 'pair' || need === 'draw') ? pairable(s) : []
+  const own = myTurn ? handPairs(s.hands[viewer]).slice(0, 4) : []
   const up = top(s)
   const hand = s.hands[viewer]
 
@@ -156,7 +157,7 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
   }
   const tapCard = (i: number) => {
     if (!myTurn) return
-    if (need === 'pair') { if (canPair.includes(i)) { sfx('right'); act(pairUp(s, i)) } return }
+    if (need === 'pair' || need === 'draw') { if (canPair.includes(i)) { sfx('right'); act(pairUp(s, i)) } return }
     if (need === 'discard') {
       if (pick === i) { sfx('drop'); act(discardCard(s, i)) }
       else { setPick(i); sfx('tap') }
@@ -170,13 +171,14 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
     const who = l.seat === viewer && human(l.seat) ? 'You' : names[l.seat]
     if (l.kind === 'pair') return `${who} paired the ${plural(l.card)}.`
     if (l.kind === 'drawpair') return `${who} drew a ${rankLabel(l.card.rank)} and paired it.`
+    if (l.kind === 'handpair') return `${who} laid down ${rankLabel(l.card.rank)} and ${rankLabel(l.with!.rank)}.`
     if (l.kind === 'draw') return who === 'You' ? `You drew the ${cardName(l.card)}.` : `${who} drew a card.`
     return `${who} threw the ${cardName(l.card)}.`
   })()
 
   const prompt = !myTurn ? (botTurn ? `${names[s.turn]} is playing` : `${names[s.turn]}'s turn`)
     : need === 'pair' ? 'You have a match. Tap it to pair'
-    : need === 'draw' ? 'No match. Draw from the stock'
+    : need === 'draw' ? (canPair.length ? 'Use your 2 on the top card, or draw' : 'No match. Draw from the stock')
     : pick === null ? 'Tap a card to throw' : 'Tap it again to throw it'
 
   const others = Array.from({ length: s.players }, (_, i) => i).filter(i => i !== viewer)
@@ -238,7 +240,7 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
         ) : (
           <>
             <p className="gr-turn"><span className="gr-dot" data-seat={s.turn === viewer ? 0 : 1} />{prompt}</p>
-            <div className="gr-pp-hand" aria-label={`${names[viewer]}'s cards`}>
+            <div className="gr-pp-hand" aria-label={mode === 'cpu' ? 'Your cards' : `${names[viewer]}'s cards`}>
               {hand.map((card, i) => {
                 const live = canPair.includes(i)
                 const tappable = myTurn && (need === 'discard' || live)
@@ -255,6 +257,11 @@ export function PittyPatGame({ game }: { game: GameInfo }) {
             <div className="flex justify-center gap-2 flex-wrap">
               {myTurn && need === 'draw' && <button type="button" className="gr-btn gr-btn-go" onClick={doDraw}>Draw</button>}
               {myTurn && need === 'pair' && <button type="button" className="gr-btn gr-btn-go" onClick={() => tapCard(canPair[0])}>Pair it</button>}
+              {own.map(([a, b]) => (
+                <button key={`${a}-${b}`} type="button" className="gr-btn gr-btn-line gr-btn-sm" onClick={() => { sfx('right'); act(dropPair(s, a, b)) }}>
+                  Lay down {rankLabel(hand[a].rank)} + {rankLabel(hand[b].rank)}
+                </button>
+              ))}
               {myTurn && need === 'discard' && pick !== null && <button type="button" className="gr-btn gr-btn-go" onClick={() => tapCard(pick)}>Throw the {rankLabel(hand[pick].rank)}</button>}
               <span className="self-center text-sm gr-muted font-bold">{s.pairs[viewer].length} {s.pairs[viewer].length === 1 ? 'pair' : 'pairs'} down · {s.wins[viewer]} won</span>
             </div>

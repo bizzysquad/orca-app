@@ -28,7 +28,7 @@ export interface GameInfo {
   about: string
   status: GameStatus
   /** Which play screen runs it (ready games only). */
-  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'dice' | 'pittypat' | 'solitaire' | 'maze' | 'blocks'
+  screen?: 'duel' | 'quiz' | 'talk' | 'poison' | 'hotseat' | 'rush' | 'memory' | 'domino' | 'ceelo' | 'craps' | 'blackjack' | 'tonk' | 'pittypat' | 'solitaire' | 'maze' | 'blocks'
     | 'never' | 'truthdare' | 'likely' | 'flags' | 'thisthat' | 'knowme' | 'hottake' | 'twotruths' | 'story'
   /** Where the card goes for games that live elsewhere (Spades). */
   href?: string
@@ -70,7 +70,7 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: 'pitty-pat', name: 'Pitty Pat', hook: 'Pair the top card. Empty your hand first.',
-    about: 'The Southern card table classic. Five cards each: pair the top of the discard pile or draw, then throw a card. First to empty their hand wins. Play the computer or pass the phone.',
+    about: 'The Southern card table classic. Five cards each and 2s are wild. Lay down your pairs, pair the top of the discard pile or pluck from the stock, then throw a card. First to empty their hand wins.',
     status: 'ready', screen: 'pittypat', modes: ['solo', 'pass', 'online'], players: '2 to 4', cat: 'cards', tag: 'Pair up', accent: '#FF3049',
   },
   {
@@ -189,9 +189,24 @@ export const GAMES: GameInfo[] = [
     status: 'ready', screen: 'domino', modes: ['solo', 'pass'], players: '2', cat: 'cards', tag: 'Classic draw', accent: '#F4C05A',
   },
   {
-    id: 'dice-district', name: 'Dice District', hook: 'Roll, bank and talk a little trash.',
-    about: 'Roll six dice, keep what scores, then push your luck or bank it. Roll nothing and you lose the turn. Points only, never money.',
-    status: 'ready', screen: 'dice', modes: ['solo', 'pass'], players: '2 or more', cat: 'cards', tag: 'Push your luck', accent: '#FF3049',
+    id: 'cee-lo', name: 'Cee-Lo', hook: 'Three dice. 4 5 6 takes it all.',
+    about: 'Everybody rolls three dice. 4 5 6 wins, trips beat a point, 1 2 3 loses. Best hand takes the round. Points only, never money.',
+    status: 'ready', screen: 'ceelo', modes: ['solo', 'pass'], players: '2 to 8', cat: 'cards', tag: 'Three dice', accent: '#FF3049',
+  },
+  {
+    id: 'craps', name: 'Craps', hook: 'Come out rolling. Hit your point.',
+    about: 'Take the dice with a stack of points. Bet the Pass Line or Don\'t Pass, then hit your point before a seven. Points only, never money.',
+    status: 'ready', screen: 'craps', modes: ['solo'], players: '1', cat: 'cards', tag: 'Hit the point', accent: '#3EE07F',
+  },
+  {
+    id: 'blackjack', name: 'Blackjack', hook: 'Beat the dealer to 21.',
+    about: 'You against the dealer. Hit, stand, double down or split, and get closer to 21 without going over. Blackjack pays 3 to 2. Points only, never money.',
+    status: 'ready', screen: 'blackjack', modes: ['solo'], players: '1', cat: 'cards', tag: 'Twenty one', accent: '#F4C05A',
+  },
+  {
+    id: 'tonk', name: 'Tonk', hook: 'Spread it, hit it, drop it low.',
+    about: 'Five cards each. Spread sets and runs, hit the table, throw a card. Drop when your hand is low, or empty it and Tonk out. Play the computer or pass the phone.',
+    status: 'ready', screen: 'tonk', modes: ['solo', 'pass'], players: '2 to 4', cat: 'cards', tag: 'Spread and drop', accent: '#7C6BFF',
   },
 ]
 

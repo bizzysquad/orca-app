@@ -11,7 +11,10 @@ import { HotSeatGame } from '../../_components/HotSeatGame'
 import { WordRushGame } from '../../_components/WordRushGame'
 import { MemoryGame } from '../../_components/MemoryGame'
 import { DominoGame } from '../../_components/DominoGame'
-import { DiceGame } from '../../_components/DiceGame'
+import { CeeloGame } from '../../_components/CeeloGame'
+import { CrapsGame } from '../../_components/CrapsGame'
+import { BlackjackGame } from '../../_components/BlackjackGame'
+import { TonkGame } from '../../_components/TonkGame'
 import { PittyPatGame } from '../../_components/PittyPatGame'
 import { SolitaireGame } from '../../_components/SolitaireGame'
 import { MazeRushGame } from '../../_components/MazeRushGame'
@@ -38,7 +41,7 @@ export default function PlayPage({ params }: { params: { game: string } }) {
   if (game.status === 'ready' && game.screen) {
     const Screen = {
       duel: DuelGame, quiz: QuizGame, talk: TalkGame, poison: PoisonGame, hotseat: HotSeatGame,
-      rush: WordRushGame, memory: MemoryGame, domino: DominoGame, dice: DiceGame,
+      rush: WordRushGame, memory: MemoryGame, domino: DominoGame, ceelo: CeeloGame, craps: CrapsGame, blackjack: BlackjackGame, tonk: TonkGame,
       pittypat: PittyPatGame, solitaire: SolitaireGame, maze: MazeRushGame, blocks: BlockDistrictGame,
       never: NeverGame, truthdare: TruthDareGame, likely: LikelyGame, flags: FlagGame, thisthat: ThisThatGame,
       knowme: KnowMeGame, hottake: HotTakeGame, twotruths: TwoTruthsGame, story: StoryGame,

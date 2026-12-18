@@ -2,7 +2,7 @@
 // leaves mid game is taken over by an easy computer player so the table can
 // finish. The shared engine checks every pair, draw and throw.
 
-import { botStep, discardCard, drawCard, nextPittyHand, newPittyHand, pairable, pairUp, pittyNeed, top, type PittyState } from '../games/pittypat.ts'
+import { botStep, discardCard, drawCard, dropPair, handPairs, nextPittyHand, newPittyHand, pairable, pairUp, pittyNeed, top, type PittyState } from '../games/pittypat.ts'
 import { index, int, obj, RoomError, type Ctx, type RoomGame } from './types.ts'
 
 export interface PittyRoom { g: PittyState }
@@ -39,6 +39,7 @@ export const PITTY_ROOM: RoomGame<PittyRoom, PittySet> = {
     let next: PittyState
     try {
       if (a.type === 'pair') next = pairUp(g, index(a.card, g.hands[seat].length))
+      else if (a.type === 'handpair') next = dropPair(g, index(a.a, g.hands[seat].length), index(a.b, g.hands[seat].length))
       else if (a.type === 'draw') next = drawCard(g, ctx.rand)
       else if (a.type === 'discard') next = discardCard(g, index(a.card, g.hands[seat].length))
       else throw new RoomError('Unknown move')
@@ -66,6 +67,7 @@ export const PITTY_ROOM: RoomGame<PittyRoom, PittySet> = {
       turn: g.turn,
       need: pittyNeed(g),
       pairable: mine && g.turn === seat ? pairable(g, seat) : [],
+      handPairs: mine && g.turn === seat && g.handWinner === null ? handPairs(g.hands[seat]) : [],
       drawn: mine && g.turn === seat ? g.drawn : null,
       last,
       handWinner: g.handWinner,

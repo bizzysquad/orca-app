@@ -59,7 +59,7 @@ test('table talk: every deck has cards, only After Dark is mature', () => {
 test('registry: every game is playable, each with a screen (Spades lives at /spades)', () => {
   assert.ok(GAMES.every(g => g.status === 'ready' || g.status === 'external'))
   for (const g of GAMES.filter(x => x.status === 'ready')) assert.ok(g.screen, g.id)
-  assert.equal(GAMES.filter(g => g.status === 'ready').length, 29)
+  assert.equal(GAMES.filter(g => g.status === 'ready').length, 32)
 })
 
 // ─── quiz engine ──────────────────────────────────────────────────────────
